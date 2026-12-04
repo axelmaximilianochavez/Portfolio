@@ -105,11 +105,18 @@ function projectMeta(slug: string): PageMeta | null {
   };
 }
 
+/**
+ * Drops a trailing slash: /about/ and /about are the same page. Netlify
+ * serves prerendered pages at the slash form, so a direct visit to
+ * /work/thecoo lands on /work/thecoo/.
+ */
+export function cleanPath(pathname: string): string {
+  return pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
+}
+
 /** Null for anything unrecognised, which the caller should treat as the 404. */
 export function metaForPath(pathname: string): PageMeta | null {
-  // Trailing slashes: /about/ and /about are the same page, and Netlify will
-  // serve either.
-  const path = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
+  const path = cleanPath(pathname);
 
   const staticMatch = STATIC_ROUTES[path];
   if (staticMatch) return staticMatch;

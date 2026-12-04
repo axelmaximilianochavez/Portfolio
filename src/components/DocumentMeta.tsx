@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useLocation } from "react-router";
-import { metaForPath, resolveMeta } from "../data/pageMeta";
+import { cleanPath, metaForPath, resolveMeta } from "../data/pageMeta";
 import { useI18n } from "../i18n/context";
 import { messages } from "../i18n/messages";
 
@@ -48,7 +48,7 @@ export function DocumentMeta() {
 
     // Canonical must track the route, or every page claims to be the homepage —
     // which is an instruction to Google to index only the homepage.
-    const url = `${window.location.origin}${pathname}`;
+    const url = `${window.location.origin}${cleanPath(pathname)}`;
     setMeta('link[rel="canonical"]', "href", url);
     setMeta('meta[property="og:url"]', "content", url);
   }, [pathname, locale]);

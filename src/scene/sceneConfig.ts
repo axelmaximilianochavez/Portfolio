@@ -1,5 +1,6 @@
 import { useLocation } from "react-router";
 import { findPosition } from "../data/experience";
+import { cleanPath } from "../data/pageMeta";
 import { findProject } from "../data/projects";
 
 /**
@@ -83,7 +84,7 @@ export function dollyAt(target: SceneTarget, scrolledViewports: number): number 
  * context across the reconciler boundary, so router hooks work in here.
  */
 export function useSceneTarget(): SceneTarget {
-  const { pathname } = useLocation();
+  const pathname = cleanPath(useLocation().pathname);
 
   // The dolly values below are nudged up from 0.30/0.42 to hold these routes at
   // the same distance they had before the wide shot was pulled back.
