@@ -226,12 +226,21 @@ canvas {
   pointer-events: auto;
 }
 
-/* Hero text stays selectable. It sits on the left, clear of the desk, so this
-   costs nothing in click-through. */
-.hero__title,
+/* Hero text stays selectable. */
 .hero__subtitle,
 .hint {
   pointer-events: auto;
+}
+
+/* The headline's box is wider than its words (max-width in ch) and covered the
+   developer's shoulder. Only the inline text takes clicks. */
+.hero__title > span {
+  pointer-events: auto;
+}
+
+/* Hug the text, not the full width, so the desk behind stays clickable. */
+.hint {
+  align-self: flex-start;
 }
 
 /* Sticky, not static: the hero pins to the viewport and the content sheet
@@ -1629,5 +1638,220 @@ html[data-scene-focus] .nav-scrim {
   *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* ------------------------------------------------------------ Easter eggs */
+
+/* The card in the hero, between the nav and the headline. */
+.egg-card {
+  position: absolute;
+  top: clamp(5.5rem, 19vh, 13rem);
+  left: var(--gutter);
+  width: min(19rem, calc(100vw - var(--gutter) * 2));
+  padding: 1rem 1.1rem 1.05rem;
+  border: 1px solid rgb(255 255 255 / 0.09);
+  border-radius: 14px;
+  background:
+    linear-gradient(160deg, rgb(110 231 255 / 0.08), rgb(255 255 255 / 0.02) 45%),
+    color-mix(in oklab, #121218 62%, transparent);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 24px 60px -24px rgb(0 0 0 / 0.9);
+  pointer-events: auto;
+  animation: egg-float 6s ease-in-out infinite;
+}
+
+@keyframes egg-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+.egg-card__top {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.egg-card__spark {
+  display: inline-block;
+  color: var(--accent);
+  text-shadow: 0 0 12px var(--accent);
+  animation: egg-twinkle 2.4s ease-in-out infinite;
+}
+
+@keyframes egg-twinkle {
+  50% {
+    opacity: 0.5;
+    transform: scale(0.8) rotate(25deg);
+  }
+}
+
+.egg-card__label {
+  color: var(--muted);
+  font-size: 0.6875rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.egg-card__count {
+  margin-left: auto;
+  color: var(--fg);
+  font: 600 0.8125rem/1 ui-monospace, "SF Mono", Menlo, monospace;
+}
+
+.egg-card__bar {
+  display: flex;
+  gap: 5px;
+  margin: 0.85rem 0 0.75rem;
+}
+
+.egg-card__bar span {
+  flex: 1;
+  height: 4px;
+  border-radius: 2px;
+  background: rgb(255 255 255 / 0.09);
+  transition: background 400ms ease;
+}
+
+.egg-card__bar .is-found {
+  background: var(--accent);
+  box-shadow: 0 0 10px color-mix(in oklab, var(--accent) 70%, transparent);
+}
+
+.egg-card__bar .is-next {
+  animation: egg-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes egg-pulse {
+  50% {
+    background: color-mix(in oklab, var(--accent) 40%, transparent);
+  }
+}
+
+.egg-card__text {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+/* All found: the card turns gold. */
+.egg-card.is-done {
+  border-color: rgb(255 207 122 / 0.3);
+}
+
+.egg-card.is-done .egg-card__spark {
+  color: #ffcf7a;
+  text-shadow: 0 0 14px #ffcf7a;
+}
+
+.egg-card.is-done .egg-card__bar span {
+  background: #ffcf7a;
+  box-shadow: 0 0 10px rgb(255 207 122 / 0.6);
+}
+
+/* The message when one is found. Top centre, clear of the focus chip at the bottom. */
+.egg-toast {
+  position: fixed;
+  top: 4.75rem;
+  left: 50%;
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.55rem 0.95rem;
+  border: 1px solid color-mix(in oklab, var(--accent) 30%, transparent);
+  border-radius: 999px;
+  background: color-mix(in oklab, #0d0d13 88%, transparent);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 12px 36px -12px rgb(0 0 0 / 0.8), 0 0 24px -8px rgb(110 231 255 / 0.35);
+  font-size: 0.8125rem;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateX(-50%);
+  animation: egg-toast 3.8s ease forwards;
+}
+
+@keyframes egg-toast {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -8px);
+  }
+  8%,
+  85% {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -4px);
+  }
+}
+
+.egg-toast__spark {
+  color: var(--accent);
+  text-shadow: 0 0 10px var(--accent);
+}
+
+.egg-toast__title {
+  color: var(--muted);
+}
+
+.egg-toast__name {
+  color: var(--fg);
+}
+
+.egg-toast__count {
+  padding-left: 0.6rem;
+  border-left: 1px solid var(--line);
+  color: var(--accent);
+  font: 600 0.75rem/1 ui-monospace, "SF Mono", Menlo, monospace;
+}
+
+.egg-toast.is-done {
+  border-color: rgb(255 207 122 / 0.4);
+}
+
+.egg-toast.is-done .egg-toast__spark,
+.egg-toast.is-done .egg-toast__count {
+  color: #ffcf7a;
+}
+
+/* Tablets and bigger only: on a phone there is no room above the headline. */
+@media (max-width: 767px), (max-height: 500px) {
+  .egg-card,
+  .egg-toast-region {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .egg-card,
+  .egg-card__spark,
+  .egg-card__bar .is-next {
+    animation: none;
+  }
+
+  /* Still shown long enough to read: a fade only, which the global rule above
+     would otherwise cut to nothing. */
+  .egg-toast {
+    animation: egg-toast-fade 3.8s linear forwards !important;
+  }
+}
+
+@keyframes egg-toast-fade {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  5%,
+  88% {
+    opacity: 1;
   }
 }

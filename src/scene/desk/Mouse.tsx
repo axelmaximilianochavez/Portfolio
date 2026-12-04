@@ -4,6 +4,7 @@ import { Color } from "three";
 import { MOUSE } from "./dimensions";
 import { enterHover, leaveHover, resetHover } from "./hoverCursor";
 import { toggleLofi } from "./lofi";
+import { findEgg } from "../../lib/eggs";
 
 const SHELL = "#1a1c21";
 
@@ -37,6 +38,7 @@ export function Mouse() {
       onClick={(event) => {
         event.stopPropagation();
         setPlaying(toggleLofi());
+        findEgg("lofi");
       }}
       onPointerOver={(event) => {
         event.stopPropagation();

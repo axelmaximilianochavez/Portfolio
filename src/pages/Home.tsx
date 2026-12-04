@@ -1,5 +1,6 @@
 import { Link } from "react-router";
 import { Flag } from "../components/Flag";
+import { EggTracker } from "../components/EggTracker";
 import { CONTACT_EMAIL, experience } from "../data/experience";
 import { projects } from "../data/projects";
 import { useI18n } from "../i18n/context";
@@ -11,7 +12,10 @@ export default function Home() {
   return (
     <>
       <section className="hero">
-        <h1 className="hero__title">{t("hero.title")}</h1>
+        <EggTracker />
+        <h1 className="hero__title">
+          <span>{t("hero.title")}</span>
+        </h1>
         <p className="hero__subtitle">{t("hero.subtitle")}</p>
         <span className="hint">{t("hero.hint")}</span>
       </section>

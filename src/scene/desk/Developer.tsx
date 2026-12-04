@@ -6,6 +6,7 @@ import { PERSON } from "./dimensions";
 import { gesture, toggleThumbsUp } from "./gesture";
 import { enterHover, leaveHover } from "./hoverCursor";
 import { isReducedMotion } from "../quality";
+import { findEgg } from "../../lib/eggs";
 import { typing } from "./typingSound";
 
 // Lifted off pure black on purpose: at these light levels a #15-value cloth
@@ -443,6 +444,7 @@ export function Developer() {
           onClick={(event) => {
             event.stopPropagation();
             toggleThumbsUp();
+            findEgg("thumbsup");
           }}
           onPointerOver={(event) => {
             event.stopPropagation();

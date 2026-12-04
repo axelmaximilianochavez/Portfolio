@@ -3,6 +3,7 @@ import { Matrix4, type InstancedMesh } from "three";
 import { KEYBOARD } from "./dimensions";
 import { enterHover, leaveHover, resetHover } from "./hoverCursor";
 import { playTypingBurst } from "./typingSound";
+import { findEgg } from "../../lib/eggs";
 
 /**
  * Full-size layout, built as clusters rather than one uniform grid.
@@ -85,6 +86,7 @@ export function Keyboard() {
         // Without this the click also hits the desk and anything else behind.
         event.stopPropagation();
         playTypingBurst();
+        findEgg("typing");
       }}
       onPointerOver={(event) => {
         event.stopPropagation();

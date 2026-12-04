@@ -2,6 +2,7 @@ import { lazy, Suspense } from "react";
 import { Route, Routes } from "react-router";
 import { CommandPalette } from "./components/CommandPalette";
 import { DocumentMeta } from "./components/DocumentMeta";
+import { EggToast } from "./components/EggToast";
 import { FocusChip } from "./components/FocusChip";
 import { Nav } from "./components/Nav";
 import { SceneBoundary } from "./components/SceneBoundary";
@@ -53,6 +54,7 @@ export default function App() {
       <SiteFooter />
 
       <FocusChip />
+      <EggToast />
       <CommandPalette />
     </>
   );
