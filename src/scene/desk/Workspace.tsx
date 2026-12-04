@@ -5,7 +5,12 @@ import { DESK, ROOM, SCREEN } from "./dimensions";
 import { AppPhone } from "./AppPhone";
 import { Bookshelf } from "./Bookshelf";
 import { Deskmat } from "./Deskmat";
+import { EnergyBlade } from "./EnergyBlade";
 import { GamingPC } from "./GamingPC";
+import { Globe } from "./Globe";
+import { Hologram } from "./Hologram";
+import { ModelPlane } from "./ModelPlane";
+import { WallStars } from "./WallStars";
 import { KeyboardShelf } from "./KeyboardShelf";
 import { Snowboards } from "./Snowboards";
 import { Chair } from "./Chair";
@@ -17,6 +22,7 @@ import { Headphones } from "./Headphones";
 import { Keyboard } from "./Keyboard";
 import { Macbook } from "./Macbook";
 import { Monitor } from "./Monitor";
+import type { ScreenVariant } from "./useScreenTexture";
 import { NeonSign } from "./NeonSign";
 import { MonitorArm } from "./MonitorArm";
 import { Mouse } from "./Mouse";
@@ -27,11 +33,18 @@ import { Peripherals } from "./Peripherals";
 import { ScreenBar } from "./ScreenBar";
 import { Speakers } from "./Speakers";
 
+/** Routes whose monitor shows something other than the web dashboard. */
+const SCREENS: Record<string, ScreenVariant> = {
+  chillroom: "game",
+  landfall: "travel",
+  "holocron-archive": "space",
+};
+
 type WorkspaceProps = {
   accent: string;
   /** Text for the wall's neon sign — the current route's company. */
   label: string;
-  /** Current company route, or null. Drives the route-specific props below. */
+  /** Current company or project route, or null. Drives the route-specific props below. */
   slug: string | null;
 };
 
@@ -67,7 +80,7 @@ export function Workspace({ accent, label, slug }: WorkspaceProps) {
       <Desk />
       <Deskmat />
       <GamingPC />
-      <Monitor accent={accent} />
+      <Monitor accent={accent} variant={SCREENS[slug ?? ""] ?? "web"} />
       <MonitorArm />
       <ScreenBar />
       <Keyboard />
@@ -97,7 +110,32 @@ export function Workspace({ accent, label, slug }: WorkspaceProps) {
         </>
       )}
 
-      {slug === "thecoo" && <AppPhone accent={accent} />}
+      {slug === "thecoo" && (
+        <AppPhone accent={accent} name="Fanicon" icon="/fanicon-icon.png" glow="#f2724b" poi="fanicon" />
+      )}
+
+      {/* Side projects. */}
+      {slug === "landfall" && (
+        <>
+          <AppPhone
+            accent={accent}
+            name="Landfall"
+            icon="/projects/landfall/icon.svg"
+            glow="#ff6a3d"
+            poi="landfall"
+          />
+          <ModelPlane accent={accent} />
+          <Globe accent={accent} />
+        </>
+      )}
+
+      {slug === "holocron-archive" && (
+        <>
+          <Hologram accent={accent} />
+          <WallStars />
+          <EnergyBlade />
+        </>
+      )}
 
       {/* Screen spill: the key light for the person and keyboard. */}
       <pointLight

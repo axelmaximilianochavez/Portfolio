@@ -63,6 +63,7 @@ export function useAppIconTexture(
   name: string,
   accent: string,
   iconUrl?: string,
+  glow = "#f2724b",
 ): CanvasTexture {
   const screen = useMemo(() => {
     const canvas = document.createElement("canvas");
@@ -91,7 +92,7 @@ export function useAppIconTexture(
      * a cyan halo around a pink-to-orange mark just looks like a rendering mistake.
      */
     ctx.save();
-    ctx.shadowColor = "#f2724b";
+    ctx.shadowColor = glow;
     ctx.shadowBlur = 44;
     ctx.fillStyle = "#0b0d11";
     roundRectPath(ctx, TILE.x, TILE.y, TILE.size, TILE.size, 40);
@@ -119,7 +120,7 @@ export function useAppIconTexture(
     const texture = new CanvasTexture(canvas);
     texture.colorSpace = SRGBColorSpace;
     return { texture, ctx };
-  }, [name, accent]);
+  }, [name, accent, glow]);
 
   /**
    * Composite the real icon once it has loaded.

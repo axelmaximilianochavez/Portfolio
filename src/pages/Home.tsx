@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 import { Flag } from "../components/Flag";
 import { CONTACT_EMAIL, experience } from "../data/experience";
+import { projects } from "../data/projects";
 import { useI18n } from "../i18n/context";
 import { pick } from "../i18n/messages";
 
@@ -65,6 +66,26 @@ export default function Home() {
                   {pick(post.country, locale)}
                   {post.period ? ` · ${post.period}` : ""}
                 </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="panel" id="projects">
+        <h2 className="panel__heading">{t("home.projects")}</h2>
+        <p className="prose panel__intro">{t("home.projectsIntro")}</p>
+        <ul className="exp-list exp-list--projects">
+          {projects.map((project) => (
+            <li key={project.slug}>
+              <Link
+                to={`/projects/${project.slug}`}
+                className="exp-list__item"
+                style={{ ["--accent" as string]: project.accent }}
+              >
+                <span className="exp-list__company">{project.name}</span>
+                <span className="exp-list__summary">{pick(project.tagline, locale)}</span>
+                <span className="exp-list__where">{pick(project.kind, locale)}</span>
               </Link>
             </li>
           ))}

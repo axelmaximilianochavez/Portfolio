@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { Color } from "three";
 import { SCREEN } from "./dimensions";
-import { useScreenTexture } from "./useScreenTexture";
+import { useScreenTexture, type ScreenVariant } from "./useScreenTexture";
 
 type MonitorProps = {
   /** Route accent, threaded into the dashboard on the right half. */
@@ -11,10 +11,12 @@ type MonitorProps = {
    * exceed PostFX's bloom threshold and actually glow.
    */
   glow?: number;
+  /** What the screen shows. "game" is the ChillRoom project. */
+  variant?: ScreenVariant;
 };
 
-export function Monitor({ accent, glow = 2.15 }: MonitorProps) {
-  const screen = useScreenTexture(accent);
+export function Monitor({ accent, glow = 2.15, variant = "web" }: MonitorProps) {
+  const screen = useScreenTexture(accent, variant);
 
   const panelW = SCREEN.width + SCREEN.bezel * 2;
   const panelH = SCREEN.height + SCREEN.bezel * 2;

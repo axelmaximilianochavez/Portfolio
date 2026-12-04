@@ -1,6 +1,7 @@
 import { useMemo, useSyncExternalStore } from "react";
 import { useNavigate } from "react-router";
 import { CONTACT_EMAIL, experience } from "../data/experience";
+import { projects } from "../data/projects";
 import { useI18n } from "../i18n/context";
 import { LOCALES, LOCALE_LABELS, pick } from "../i18n/messages";
 import { POIS, clearFocus, focusPoi } from "../scene/cameraFocus";
@@ -53,6 +54,14 @@ export function useCommands(): Command[] {
         detail: `${pick(post.city, locale)}${t("exp.separator")}${pick(post.country, locale)}`,
         keywords: `${post.slug} ${post.city.en} ${post.country.en} ${pick(post.city, locale)} ${pick(post.country, locale)}`,
         run: () => void navigate(`/work/${post.slug}`),
+      })),
+      ...projects.map((project) => ({
+        id: `go:${project.slug}`,
+        group: t("palette.group.go"),
+        label: project.name,
+        detail: pick(project.kind, locale),
+        keywords: `${project.slug} project proyecto 個人開発 ${project.stack.join(" ")}`,
+        run: () => void navigate(`/projects/${project.slug}`),
       })),
       {
         id: "go:about",

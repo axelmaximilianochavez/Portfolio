@@ -1,24 +1,42 @@
-import { Suspense, useState } from "react";
+import { Suspense, useRef, useState } from "react";
 import { PerformanceMonitor } from "@react-three/drei";
-import { Canvas } from "@react-three/fiber";
+import { Canvas, useFrame } from "@react-three/fiber";
 import { AgXToneMapping, NoToneMapping } from "three";
 import { ScenePoster } from "../components/ScenePoster";
 import { Experience } from "./Experience";
+import { IdleThrottle } from "./IdleThrottle";
 import { PostFX } from "./PostFX";
 import { demote, dprFor, hasWebGL, lite, useTier } from "./quality";
 import { ShadowThrottle } from "./ShadowThrottle";
+
+/** Calls onReady once the first frame is on screen, for the fade-in. */
+function FirstFrame({ onReady }: { onReady: () => void }) {
+  const done = useRef(false);
+  useFrame(() => {
+    if (done.current) return;
+    done.current = true;
+    requestAnimationFrame(onReady);
+  });
+  return null;
+}
 
 export function Scene() {
   const tier = useTier();
   // Probed once, not on every render: creating a throwaway context is cheap but
   // not free, and the answer cannot change within a page load.
   const [supported] = useState(hasWebGL);
+  const [ready, setReady] = useState(false);
+  /** False while the visitor is idle and IdleThrottle runs at a lower rate. */
+  const [active, setActive] = useState(true);
 
   if (!supported) return <ScenePoster />;
 
   return (
-    <div className="scene">
+    <div className="scene" data-ready={ready}>
       <Canvas
+        // Frames are requested by IdleThrottle: full rate while the visitor
+        // interacts, 30 fps while they read.
+        frameloop="demand"
         // Follows the live tier: dropping the pixel ratio is the single biggest
         // lever on fill rate, and unlike shadows it's safe to change at runtime.
         dpr={dprFor(tier)}
@@ -52,13 +70,18 @@ export function Scene() {
           `onDecline` only — see the note on demote(). Once dropped, it stays
           dropped; re-enabling bloom the moment the average recovers just
           oscillates.
+
+          Only mounted while the visitor is active: the idle 30 fps is on
+          purpose and must not be read as a slow device.
         */}
-        <PerformanceMonitor onDecline={demote} />
+        {active && <PerformanceMonitor onDecline={demote} />}
+        <IdleThrottle onActiveChange={setActive} />
         {!lite && <ShadowThrottle />}
 
         <Suspense fallback={null}>
           <Experience />
           {!lite && <PostFX />}
+          <FirstFrame onReady={() => setReady(true)} />
         </Suspense>
       </Canvas>
     </div>

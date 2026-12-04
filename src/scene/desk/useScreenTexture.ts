@@ -2,6 +2,9 @@ import { useEffect, useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { CanvasTexture, SRGBColorSpace } from "three";
 import { isReducedMotion, lite } from "../quality";
+import { drawGame } from "./gameView";
+import { drawSpace } from "./spaceView";
+import { drawTravel } from "./travelView";
 
 /**
  * The monitor's contents, drawn to a 2D canvas and fed to the scene as a
@@ -14,7 +17,12 @@ import { isReducedMotion, lite } from "../quality";
  * bloom pipeline and lights the desk.
  *
  * Left half: an editor typing itself out. Right half: a live-looking dashboard.
+ * Project variants: "game" (ChillRoom) types C# next to a game view, and
+ * "travel" (Landfall) types Landfall's split code next to a trip map, and
+ * "space" (Holocron Archive) types its starfield next to a galaxy and a ship.
  */
+
+export type ScreenVariant = "web" | "game" | "travel" | "space";
 
 /**
  * 2.4:1 to match the 38" ultrawide's 3840×1600 panel. Half resolution, which is
@@ -71,7 +79,7 @@ const COLORS = {
   caret: "#58a6ff",
 };
 
-const SOURCE = `// scene/desk/Monitor.tsx
+const TSX_SOURCE = `// scene/desk/Monitor.tsx
 import { useFrame } from '@react-three/fiber'
 import { useScreenTexture } from './useScreenTexture'
 
@@ -106,6 +114,84 @@ export function Monitor({ glow = 1.8 }) {
   )
 }`;
 
+/** From Landfall's lib/split.ts, wrapped to fit the pane. */
+const SPLIT_SOURCE = `// lib/split.ts
+export type Share = { personId: string; shareAmountMinor: number };
+
+/** Remainder goes to the earliest people in the list. */
+export function splitEqually(
+  amountMinor: number,
+  personIds: string[],
+): Share[] {
+  if (personIds.length === 0) return [];
+
+  const negative = amountMinor < 0;
+  const abs = Math.abs(amountMinor);
+  const base = Math.floor(abs / personIds.length);
+  const remainder = abs - base * personIds.length;
+
+  return personIds.map((personId, index) => {
+    const amount = base + (index < remainder ? 1 : 0);
+    return { personId, shareAmountMinor: negative ? -amount : amount };
+  });
+}`;
+
+/** From Holocron Archive's starfield-scene.svelte, shortened. */
+const STARFIELD_SOURCE = `// lib/components/starfield-scene.svelte
+<script lang="ts">
+  import { T, useTask } from '@threlte/core';
+
+  let { speed = 15 }: { speed?: number } = $props();
+
+  const COUNT = 2500;
+  const SPREAD = 600;
+  const DEPTH = 1000;
+
+  useTask((delta) => {
+    for (let i = 0; i < COUNT; i++) {
+      const z = i * 3 + 2;
+      positions[z] += speed * delta;
+      // once a star passes the camera, send it back
+      if (positions[z] > 0) {
+        positions[i * 3] = randomSpread();
+        positions[i * 3 + 1] = randomSpread();
+        positions[z] -= DEPTH;
+      }
+    }
+    geometry.attributes.position.needsUpdate = true;
+  });
+</script>
+
+<T.Points {geometry}>
+  <T.PointsMaterial size={2} map={texture} transparent />
+</T.Points>`;
+
+const CS_SOURCE = `// Assets/Scripts/Lobby/SofaSeat.cs
+using UnityEngine;
+
+public class SofaSeat : MonoBehaviour
+{
+    [SerializeField] Transform seat;
+    PlayerController occupant;
+
+    public bool IsFree => occupant == null;
+
+    public void Sit(PlayerController player)
+    {
+        if (!IsFree) return;
+        occupant = player;
+        player.transform.position = seat.position;
+        player.SetSeated(true);
+    }
+
+    public void Stand()
+    {
+        if (IsFree) return;
+        occupant.SetSeated(false);
+        occupant = null;
+    }
+}`;
+
 type Token = { text: string; color: string };
 type Line = { tokens: Token[]; length: number };
 
@@ -114,7 +200,7 @@ type Line = { tokens: Token[]; length: number };
  * alternation: comments and strings must win over identifiers.
  */
 const LEX =
-  /(\/\/[^\n]*)|('[^']*'|"[^"]*"|`[^`]*`)|\b(import|from|export|function|const|let|return|new|useRef|useFrame|useScreenTexture)\b|(<\/?[A-Za-z][\w.]*|\/>)|\b(\d+\.?\d*)\b|([A-Za-z_$][\w$]*)/g;
+  /(\/\/[^\n]*)|('[^']*'|"[^"]*"|`[^`]*`)|\b(import|from|export|function|const|let|return|new|useRef|useFrame|useScreenTexture|using|public|private|class|void|var|bool|float|int|if|null|true|false|foreach|in|this|type)\b|(<\/?[A-Za-z][\w.]*|\/>)|\b(\d+\.?\d*)\b|([A-Za-z_$][\w$]*)/g;
 
 function tokenize(line: string): Token[] {
   const tokens: Token[] = [];
@@ -144,16 +230,29 @@ function tokenize(line: string): Token[] {
   return tokens;
 }
 
-const LINES: Line[] = SOURCE.split("\n").map((raw) => {
-  const tokens = tokenize(raw);
-  return { tokens, length: raw.length };
-});
+/** A snippet ready to type out. */
+type Program = { lines: Line[]; total: number; cycle: number };
 
-const TOTAL_CHARS = LINES.reduce((sum, l) => sum + l.length, 0);
-/** Seconds for one full type-out plus hold. */
-const CYCLE = TOTAL_CHARS / TYPE_SPEED + HOLD;
+function makeProgram(source: string): Program {
+  const lines = source.split("\n").map((raw) => ({ tokens: tokenize(raw), length: raw.length }));
+  const total = lines.reduce((sum, l) => sum + l.length, 0);
+  // Seconds for one full type-out plus hold.
+  return { lines, total, cycle: total / TYPE_SPEED + HOLD };
+}
 
-function drawEditor(ctx: CanvasRenderingContext2D, time: number, charW: number) {
+const PROGRAMS: Record<ScreenVariant, Program> = {
+  web: makeProgram(TSX_SOURCE),
+  game: makeProgram(CS_SOURCE),
+  travel: makeProgram(SPLIT_SOURCE),
+  space: makeProgram(STARFIELD_SOURCE),
+};
+
+function drawEditor(
+  ctx: CanvasRenderingContext2D,
+  time: number,
+  charW: number,
+  { lines, total, cycle }: Program,
+) {
   ctx.fillStyle = COLORS.bg;
   ctx.fillRect(0, 0, EDITOR_W, H);
 
@@ -164,25 +263,25 @@ function drawEditor(ctx: CanvasRenderingContext2D, time: number, charW: number) 
   ctx.rect(0, 0, EDITOR_W, H);
   ctx.clip();
 
-  const typed = Math.min(TOTAL_CHARS, Math.floor((time % CYCLE) * TYPE_SPEED));
+  const typed = Math.min(total, Math.floor((time % cycle) * TYPE_SPEED));
 
   // Which line the caret is on, so the view can follow it.
   let frontier = 0;
   let acc = 0;
-  for (let i = 0; i < LINES.length; i++) {
-    if (acc + LINES[i].length >= typed) {
+  for (let i = 0; i < lines.length; i++) {
+    if (acc + lines[i].length >= typed) {
       frontier = i;
       break;
     }
-    acc += LINES[i].length;
+    acc += lines[i].length;
     frontier = i;
   }
 
   const first = Math.max(0, frontier - (VISIBLE_LINES - 6));
   let remaining = typed;
 
-  for (let i = 0; i < LINES.length; i++) {
-    const line = LINES[i];
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
     const take = Math.min(remaining, line.length);
     const row = i - first;
 
@@ -206,7 +305,7 @@ function drawEditor(ctx: CanvasRenderingContext2D, time: number, charW: number) 
       }
 
       // Block caret on the frontier line, blinking once the file is complete.
-      if (i === frontier && (typed < TOTAL_CHARS || Math.floor(time * 2) % 2 === 0)) {
+      if (i === frontier && (typed < total || Math.floor(time * 2) % 2 === 0)) {
         const caretCol = Math.min(take, line.length);
         ctx.fillStyle = COLORS.caret;
         ctx.fillRect(GUTTER + caretCol * charW, y - FONT_SIZE + 3, 2, FONT_SIZE + 2);
@@ -390,7 +489,7 @@ const FPS = lite ? 9 : 18;
  */
 const RES = lite ? 0.5 : 1;
 
-export function useScreenTexture(accent: string) {
+export function useScreenTexture(accent: string, variant: ScreenVariant = "web") {
   const maxAnisotropy = useThree((state) => state.gl.capabilities.getMaxAnisotropy());
 
   const { texture, ctx, charW } = useMemo(() => {
@@ -420,17 +519,27 @@ export function useScreenTexture(accent: string) {
    *
    * The screen is drawn exactly once in that mode, and at t=0 the typewriter has
    * revealed no characters yet — a still frame of an empty editor, which reads as
-   * a texture that failed to load. Starting at TOTAL_CHARS / TYPE_SPEED puts the
+   * a texture that failed to load. Starting at total / TYPE_SPEED puts the
    * single frame at the moment the code is fully typed out.
    */
-  const elapsed = useRef(isReducedMotion() ? TOTAL_CHARS / TYPE_SPEED : 0);
+  const start = () => (isReducedMotion() ? PROGRAMS[variant].total / TYPE_SPEED : 0);
+  const elapsed = useRef(start());
   const sinceDraw = useRef(Infinity);
   /** Under reduced motion the screen is painted once and then left alone. */
   const drawn = useRef(false);
+  /** Last variant drawn. A new one starts typing from the top. */
+  const shown = useRef(variant);
 
   useEffect(() => () => texture.dispose(), [texture]);
 
   useFrame((_state, delta) => {
+    if (shown.current !== variant) {
+      shown.current = variant;
+      elapsed.current = start();
+      sinceDraw.current = Infinity;
+      drawn.current = false;
+    }
+
     // One frame is still required — an undrawn canvas texture is a black panel,
     // and the monitor is the scene's main light source. So this draws once and
     // then stops, rather than never drawing.
@@ -443,8 +552,13 @@ export function useScreenTexture(accent: string) {
     drawn.current = true;
 
     ctx.font = `${FONT_SIZE}px ui-monospace, "SF Mono", Menlo, monospace`;
-    drawEditor(ctx, elapsed.current, charW);
-    drawDashboard(ctx, elapsed.current, accentRef.current);
+    drawEditor(ctx, elapsed.current, charW, PROGRAMS[variant]);
+    if (variant === "game") drawGame(ctx, elapsed.current, accentRef.current, DASH_X, DASH_W, H);
+    else if (variant === "travel")
+      drawTravel(ctx, elapsed.current, accentRef.current, DASH_X, DASH_W, H);
+    else if (variant === "space")
+      drawSpace(ctx, elapsed.current, accentRef.current, DASH_X, DASH_W, H);
+    else drawDashboard(ctx, elapsed.current, accentRef.current);
     texture.needsUpdate = true;
   });
 

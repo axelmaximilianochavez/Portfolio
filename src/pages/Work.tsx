@@ -1,5 +1,6 @@
 import { Link, useParams } from "react-router";
 import { Flag } from "../components/Flag";
+import { OutboundLinks } from "../components/OutboundLinks";
 import { findPosition } from "../data/experience";
 import { useI18n } from "../i18n/context";
 import { pick } from "../i18n/messages";
@@ -56,37 +57,7 @@ export default function Work() {
         ) : null}
       </dl>
 
-      {/*
-       * Above the prose, deliberately. Someone deciding whether to read the page
-       * should not have to scroll past three paragraphs to find out the thing is
-       * real and clickable.
-       */}
-      {post.links ? (
-        <div className="links">
-          <h2 className="links__label">{t("detail.links")}</h2>
-          {post.links.map((link) => (
-            <a
-              key={link.href}
-              className="links__item"
-              href={link.href}
-              // New tab: these lead off the site, and a reader following one should
-              // not lose the page they were reading. `noopener` is the important
-              // half — without it the opened page gets a handle on this window.
-              target="_blank"
-              rel="noopener noreferrer"
-              style={{ ["--accent" as string]: post.accent }}
-            >
-              <span className="links__name">{pick(link.label, locale)}</span>
-              {/* The host, so the destination is visible before the click. */}
-              <span className="links__host">{new URL(link.href).host}</span>
-              <span className="links__arrow" aria-hidden="true">
-                ↗
-              </span>
-              <span className="visually-hidden">{t("detail.newTab")}</span>
-            </a>
-          ))}
-        </div>
-      ) : null}
+      {post.links ? <OutboundLinks links={post.links} accent={post.accent} /> : null}
 
       {post.body.map((paragraph, i) => (
         <p key={i} className="prose">

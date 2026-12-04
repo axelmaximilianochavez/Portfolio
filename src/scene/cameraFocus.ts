@@ -1,7 +1,10 @@
-import { Vector3 } from "three";
 import {
   APP_PHONE,
+  GLOBE,
+  HOLO,
+  PLANE,
   BADGE,
+  BLADE,
   CARS,
   DESK,
   KB_SHELF,
@@ -34,12 +37,18 @@ import {
  * these, and the screen in particular has to swing ~42° off-axis to clear the
  * person's head. Straight-on would frame the back of a skull.
  */
+/**
+ * Plain x/y/z instead of three's Vector3. The menu imports this file, and
+ * importing three here would make the whole library load before any text.
+ */
+export type Vec3 = { readonly x: number; readonly y: number; readonly z: number };
+
 export type Poi = {
   id: PoiId;
   /** Point the camera aims at. */
-  target: Vector3;
+  target: Vec3;
   /** Unit vector from target toward the camera. */
-  dir: Vector3;
+  dir: Vec3;
   /** What must fit in frame, in metres. */
   frame: { w: number; h: number };
   /** Breathing room around `frame`. 1 = edge-to-edge. */
@@ -83,7 +92,12 @@ export type PoiId =
   | "badge"
   | "cars"
   | "pi"
-  | "fanicon";
+  | "fanicon"
+  | "landfall"
+  | "holocube"
+  | "plane"
+  | "globe"
+  | "blade";
 
 const WALL_FACE = ROOM.wallZ + 0.05;
 
@@ -97,10 +111,11 @@ function poi(
   near = 0,
   hidden = false,
 ): Poi {
+  const length = Math.hypot(...dir);
   return {
     id,
-    target: new Vector3(...target),
-    dir: new Vector3(...dir).normalize(),
+    target: { x: target[0], y: target[1], z: target[2] },
+    dir: { x: dir[0] / length, y: dir[1] / length, z: dir[2] / length },
     frame: { w, h },
     margin,
     near,
@@ -228,6 +243,47 @@ export const POIS: Poi[] = [
     0.13,
     0.19,
     1.25,
+    0,
+    true,
+  ),
+
+  // Landfall project: the same phone in the same stand, so the same shot.
+  poi(
+    "landfall",
+    [APP_PHONE.x, PHONE.height * 0.45, APP_PHONE.z],
+    [0.3, 0.55, 1],
+    0.13,
+    0.19,
+    1.25,
+    0,
+    true,
+  ),
+
+  // Holocron project: the floating cube and its projector.
+  poi("holocube", [HOLO.x, HOLO.floatY - 0.03, HOLO.z], [0.35, 0.5, 1], 0.17, 0.22, 1.25, 0, true),
+
+  // Landfall project: the model plane, seen from the side and a little above.
+  poi("plane", [PLANE.x, PLANE.y - 0.01, PLANE.z], [0.45, 0.45, 1], 0.24, 0.15, 1.25, 0, true),
+  // Holocron project: the energy blade standing beside the bookshelf.
+  poi(
+    "blade",
+    [BLADE.x, BLADE.floorY + BLADE.hiltY + (BLADE.hiltLength + BLADE.bladeLength) / 2, BLADE.z],
+    [0.55, 0.15, 1],
+    0.35,
+    BLADE.hiltLength + BLADE.bladeLength + 0.1,
+    1.15,
+    0,
+    true,
+  ),
+
+  // Landfall project: the globe on top of the bookshelf.
+  poi(
+    "globe",
+    [GLOBE.x, GLOBE.baseY + GLOBE.centreY * 0.75, GLOBE.z],
+    [0.45, 0.2, 1],
+    0.26,
+    0.3,
+    1.2,
     0,
     true,
   ),

@@ -1,5 +1,6 @@
 import { useLocation } from "react-router";
 import { findPosition } from "../data/experience";
+import { findProject } from "../data/projects";
 
 /**
  * What the scene should look like for a given route. The scene damps toward
@@ -108,6 +109,22 @@ export function useSceneTarget(): SceneTarget {
       accent: post?.accent ?? HOME.accent,
       label: post?.company ?? HOME.label,
       slug: post?.slug ?? null,
+    };
+  }
+
+  // Side projects: same framing as the work pages.
+  const projectMatch = pathname.match(/^\/projects\/([^/]+)$/);
+  if (projectMatch) {
+    const project = findProject(projectMatch[1]);
+    return {
+      ...HOME,
+      scale: 0.78,
+      offsetX: 0.64,
+      offsetY: -0.05,
+      dolly: 0.45,
+      accent: project?.accent ?? HOME.accent,
+      label: project?.name ?? HOME.label,
+      slug: project?.slug ?? null,
     };
   }
 

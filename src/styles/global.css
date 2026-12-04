@@ -641,6 +641,64 @@ canvas {
   }
 }
 
+/* ---------------------------------------------------------- Side projects */
+
+.panel__intro {
+  margin: -1.75rem 0 1rem;
+  color: var(--muted);
+}
+
+/* "/#projects" links: keep the heading clear of the fixed nav. */
+.panel[id] {
+  scroll-margin-top: 4rem;
+}
+
+/* The "kind" column is longer than a city, so on narrow screens it gets its
+   own line under the tagline instead of pushing the name. */
+@media (max-width: 900px) {
+  .exp-list--projects .exp-list__item {
+    grid-template-columns: 1fr;
+  }
+
+  .exp-list--projects .exp-list__where {
+    justify-content: flex-start;
+    white-space: normal;
+    font-size: 0.8125rem;
+  }
+}
+
+.project__tagline {
+  margin-top: -1rem;
+  margin-bottom: 2rem;
+  color: var(--muted);
+}
+
+.shots {
+  margin-top: 3.5rem;
+  padding-top: 2.5rem;
+  border-top: 1px solid var(--line);
+}
+
+.shots__item {
+  display: block;
+  margin-bottom: 1.25rem;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  transition: border-color 200ms ease;
+}
+
+.shots__item:hover,
+.shots__item:focus-visible {
+  border-color: var(--fg);
+}
+
+.shots__item img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
 /*
  * Japanese typography.
  *
@@ -1063,44 +1121,14 @@ html[lang="ja"] .meta dt {
 
 /* ------------------------------------------------------------ Loading */
 
-.loader {
-  position: fixed;
-  inset: 0;
-  z-index: 20;
-  display: grid;
-  place-content: center;
-  gap: 1rem;
-  background: var(--bg);
-  transition: opacity 600ms ease;
+/* The text shows first; the 3D scene loads after it and fades in once its
+   first frame is drawn. */
+.scene[data-ready] {
+  transition: opacity 700ms ease;
 }
 
-.loader[data-done="true"] {
+.scene[data-ready="false"] {
   opacity: 0;
-  pointer-events: none;
-}
-
-.loader__bar {
-  width: min(240px, 50vw);
-  height: 2px;
-  background: var(--line);
-  overflow: hidden;
-}
-
-.loader__fill {
-  height: 100%;
-  background: var(--fg);
-  transform-origin: left;
-  transition: transform 200ms ease-out;
-}
-
-.loader__label {
-  margin: 0;
-  color: var(--muted);
-  font-size: 0.75rem;
-  letter-spacing: 0.16em;
-  text-align: center;
-  text-transform: uppercase;
-  font-variant-numeric: tabular-nums;
 }
 
 /*

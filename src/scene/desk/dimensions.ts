@@ -557,3 +557,66 @@ export const CHAIR = {
   legCount: 5,
   casterRadius: 0.026,
 };
+
+/**
+ * Hologram projector. Holocron Archive project only.
+ *
+ * Same free patch of desk as the stand phone: right of the monitor, in front
+ * of the right speaker. The cube floats at `floatY` above the desk.
+ */
+export const HOLO = {
+  x: 0.48,
+  z: -0.02,
+  baseRadius: 0.045,
+  baseHeight: 0.022,
+  cube: 0.07,
+  floatY: 0.15,
+};
+
+/**
+ * Model plane on a stand. Landfall project only.
+ *
+ * Where the toy cars sit on the Woven route: under the screen, between the
+ * keyboard and the monitor arm. Nose toward the front left, so the camera
+ * sees it side-on.
+ */
+export const PLANE = {
+  x: 0.2,
+  z: -0.15,
+  yaw: Math.PI + 0.5,
+  /** Height of the plane above the desk. */
+  y: 0.1,
+};
+
+/**
+ * Globe on top of the bookshelf, right of the helmet. Landfall project only.
+ * Up there it is in view from the project camera; on the desk the seated
+ * figure hides anything left of the keyboard.
+ */
+export const GLOBE = {
+  x: SHELF.x + 0.31,
+  z: SHELF.z + 0.01,
+  /** Top of the bookshelf, in desk coordinates. */
+  baseY: SHELF.height - DESK.height,
+  radius: 0.08,
+  /** Centre of the ball above its base. */
+  centreY: 0.15,
+  /** Earth's axial tilt. */
+  tilt: 0.41,
+};
+
+/**
+ * Glowing energy blade on a floor stand, left of the bookshelf. Holocron
+ * Archive project only. Slightly forward of the shelf's front, so the shelf
+ * does not hide it from the project camera.
+ */
+export const BLADE = {
+  x: SHELF.x - SHELF.width / 2 - 0.14,
+  z: SHELF.z + 0.2,
+  /** Floor, in desk coordinates. */
+  floorY: -DESK.height,
+  /** Hilt bottom above the floor (the stand's cradle). */
+  hiltY: 0.05,
+  hiltLength: 0.26,
+  bladeLength: 0.85,
+};

@@ -1,16 +1,24 @@
+import { lazy, Suspense } from "react";
 import { Route, Routes } from "react-router";
 import { CommandPalette } from "./components/CommandPalette";
 import { DocumentMeta } from "./components/DocumentMeta";
 import { FocusChip } from "./components/FocusChip";
-import { Loader } from "./components/Loader";
 import { Nav } from "./components/Nav";
+import { SceneBoundary } from "./components/SceneBoundary";
 import { ScrollToTop } from "./components/ScrollToTop";
-import { Scene } from "./scene/Scene";
 import About from "./pages/About";
 import Contact from "./pages/Contact";
 import Home from "./pages/Home";
 import NotFound from "./pages/NotFound";
+import Project from "./pages/Project";
 import Work from "./pages/Work";
+
+/**
+ * Loaded in its own chunk (three.js and friends, most of the JS), so the
+ * page text can render before it arrives. Nothing outside src/scene may
+ * import three, or it ends up in the first download again.
+ */
+const Scene = lazy(() => import("./scene/Scene").then((m) => ({ default: m.Scene })));
 
 /**
  * `<Scene />` sits OUTSIDE `<Routes>` on purpose: it holds the WebGL context
@@ -21,7 +29,11 @@ import Work from "./pages/Work";
 export default function App() {
   return (
     <>
-      <Scene />
+      <SceneBoundary>
+        <Suspense fallback={null}>
+          <Scene />
+        </Suspense>
+      </SceneBoundary>
       <div className="nav-scrim" aria-hidden="true" />
       <Nav />
       <ScrollToTop />
@@ -31,6 +43,7 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/work/:slug" element={<Work />} />
+          <Route path="/projects/:slug" element={<Project />} />
           <Route path="/about" element={<About />} />
           <Route path="/contact" element={<Contact />} />
           <Route path="*" element={<NotFound />} />
@@ -39,7 +52,6 @@ export default function App() {
 
       <FocusChip />
       <CommandPalette />
-      <Loader />
     </>
   );
 }

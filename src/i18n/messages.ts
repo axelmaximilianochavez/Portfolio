@@ -58,6 +58,11 @@ const en = {
   "poi.cars": "Toy cars",
   "poi.pi": "Bench rig on the CAN bus",
   "poi.fanicon": "Fanicon on the phone",
+  "poi.landfall": "Landfall on the phone",
+  "poi.holocube": "Hologram cube",
+  "poi.plane": "Model plane",
+  "poi.globe": "Desk globe",
+  "poi.blade": "Energy blade",
 
   "focus.exit": "Esc to return",
   "poster.alt":
@@ -70,6 +75,8 @@ const en = {
 
   "home.experience": "Experience",
   "home.elsewhere": "Elsewhere",
+  "home.projects": "After hours",
+  "home.projectsIntro": "Things I build for myself, to learn and for fun.",
   "home.blurb":
     "Currently in Tokyo, building full stack products. Open to conversations about engineering roles where the whole pipeline matters.",
 
@@ -86,6 +93,10 @@ const en = {
   /* Appended to every outbound link for screen readers, since these open in a
      new tab and the arrow glyph that signals that visually is decorative. */
   "detail.newTab": "opens in a new tab",
+
+  "project.kind": "Type",
+  "project.status": "Status",
+  "project.shots": "Screenshots",
 
   "case.context": "Context",
   "case.role": "My role",
@@ -177,6 +188,11 @@ const es: Dictionary = {
   "poi.cars": "Autos de juguete",
   "poi.pi": "Banco de pruebas en el bus CAN",
   "poi.fanicon": "Fanicon en el móvil",
+  "poi.landfall": "Landfall en el móvil",
+  "poi.holocube": "Cubo holográfico",
+  "poi.plane": "Avión a escala",
+  "poi.globe": "Globo terráqueo",
+  "poi.blade": "Espada de energía",
 
   "focus.exit": "Esc para volver",
   "poster.alt":
@@ -189,6 +205,8 @@ const es: Dictionary = {
 
   "home.experience": "Experiencia",
   "home.elsewhere": "En otros sitios",
+  "home.projects": "Fuera de horario",
+  "home.projectsIntro": "Cosas que construyo por mi cuenta, para aprender y por diversión.",
   "home.blurb":
     "Actualmente en Tokio, creando productos full stack. Abierto a conversaciones sobre roles de ingeniería donde importa todo el pipeline.",
 
@@ -202,6 +220,10 @@ const es: Dictionary = {
   "detail.stack": "Stack",
   "detail.links": "Míralo",
   "detail.newTab": "se abre en una pestaña nueva",
+
+  "project.kind": "Tipo",
+  "project.status": "Estado",
+  "project.shots": "Capturas",
 
   "case.context": "Contexto",
   "case.role": "Mi rol",
@@ -286,6 +308,11 @@ const ja: Dictionary = {
   "poi.cars": "ミニカー",
   "poi.pi": "CAN バスの実験機",
   "poi.fanicon": "スマホの Fanicon",
+  "poi.landfall": "スマホの Landfall",
+  "poi.holocube": "ホログラムキューブ",
+  "poi.plane": "飛行機の模型",
+  "poi.globe": "地球儀",
+  "poi.blade": "エナジーブレード",
 
   "focus.exit": "Esc で戻る",
   "poster.alt":
@@ -300,6 +327,8 @@ const ja: Dictionary = {
 
   "home.experience": "経歴",
   "home.elsewhere": "その他",
+  "home.projects": "個人開発",
+  "home.projectsIntro": "学びと楽しみのために、自分で作っているもの。",
   "home.blurb":
     "現在は東京でフルスタックの製品開発をしています。パイプライン全体に関わるエンジニアリング職について、お気軽にご連絡ください。",
 
@@ -313,6 +342,10 @@ const ja: Dictionary = {
   "detail.stack": "技術スタック",
   "detail.links": "実際の成果物",
   "detail.newTab": "新しいタブで開きます",
+
+  "project.kind": "種類",
+  "project.status": "状況",
+  "project.shots": "スクリーンショット",
 
   "case.context": "背景",
   "case.role": "担当範囲",

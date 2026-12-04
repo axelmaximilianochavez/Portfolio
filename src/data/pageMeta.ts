@@ -1,5 +1,6 @@
 import { pick, type Locale, type Localized } from "../i18n/messages.ts";
 import { experience } from "./experience.ts";
+import { projects } from "./projects.ts";
 
 /**
  * Per-route title and description, in one place because TWO very different
@@ -92,6 +93,18 @@ function workMeta(slug: string): PageMeta | null {
   };
 }
 
+/** Side projects: name as the title, the summary as the description. */
+function projectMeta(slug: string): PageMeta | null {
+  const project = projects.find((p) => p.slug === slug);
+  if (!project) return null;
+
+  const title = `${project.name} — Axel Chavez`;
+  return {
+    title: { en: title, es: title, ja: title },
+    description: project.summary,
+  };
+}
+
 /** Null for anything unrecognised, which the caller should treat as the 404. */
 export function metaForPath(pathname: string): PageMeta | null {
   // Trailing slashes: /about/ and /about are the same page, and Netlify will
@@ -102,7 +115,10 @@ export function metaForPath(pathname: string): PageMeta | null {
   if (staticMatch) return staticMatch;
 
   const work = /^\/work\/([^/]+)$/.exec(path);
-  return work?.[1] ? workMeta(work[1]) : null;
+  if (work?.[1]) return workMeta(work[1]);
+
+  const project = /^\/projects\/([^/]+)$/.exec(path);
+  return project?.[1] ? projectMeta(project[1]) : null;
 }
 
 /** Resolved against a locale, for the DOM. */
@@ -123,6 +139,7 @@ export function indexablePaths(): string[] {
   return [
     ...Object.keys(STATIC_ROUTES),
     ...experience.map((position) => `/work/${position.slug}`),
+    ...projects.map((project) => `/projects/${project.slug}`),
   ];
 }
 

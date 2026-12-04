@@ -2,10 +2,23 @@ import { APP_PHONE, PHONE } from "./dimensions";
 import { PhoneShell } from "./PhoneShell";
 import { useAppIconTexture } from "./useAppIconTexture";
 import { useFocusable } from "../useFocusable";
+import type { PoiId } from "../cameraFocus";
+
+type AppPhoneProps = {
+  accent: string;
+  /** App name under the icon. */
+  name: string;
+  /** Icon file in public/. */
+  icon: string;
+  /** Glow behind the icon, in the icon's own colours. */
+  glow: string;
+  poi: PoiId;
+};
 
 /**
- * A handset propped in a desk stand, showing one app. THECOO route only, and an
- * easter egg — click it, nothing advertises it.
+ * A handset propped in a desk stand, showing one app. Used on the THECOO route
+ * (Fanicon) and the Landfall project. An easter egg — click it, nothing
+ * advertises it.
  *
  * Upright in a stand rather than flat on the desk like the Rakuten one, and not
  * only for variety: leaning back 28° from vertical puts the screen's normal about
@@ -14,12 +27,9 @@ import { useFocusable } from "../useFocusable";
  * A flat phone here would be a readable screen; this is a readable screen you can
  * see from across the room.
  */
-export function AppPhone({ accent }: { accent: string }) {
-  // The icon file lives in `public/`, so it's served from the site root. Passed in
-  // rather than hardcoded in the hook, which keeps the hook about "a phone showing
-  // an app" and not about one particular app.
-  const screen = useAppIconTexture("Fanicon", accent, "/fanicon-icon.png");
-  const focus = useFocusable("fanicon");
+export function AppPhone({ accent, name, icon, glow, poi }: AppPhoneProps) {
+  const screen = useAppIconTexture(name, accent, icon, glow);
+  const focus = useFocusable(poi);
 
   return (
     <group
