@@ -1119,6 +1119,53 @@ html[lang="ja"] .meta dt {
   border-color: currentColor;
 }
 
+/* ------------------------------------------------------------ Footer */
+
+/* One small line under every page. Same left-side fade as the detail column,
+   so it stays readable over the scene. */
+.site-footer {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  row-gap: 0.35rem;
+  padding: 1.5rem var(--gutter) 2rem;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  pointer-events: auto;
+}
+
+.site-footer::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    100deg,
+    color-mix(in oklab, var(--bg) 92%, transparent) 0%,
+    color-mix(in oklab, var(--bg) 74%, transparent) 35%,
+    transparent 65%
+  );
+  /* Fade the top edge too, so the band has no hard line. */
+  mask-image: linear-gradient(to bottom, transparent, #000 2.5rem);
+  pointer-events: none;
+}
+
+.site-footer__sep {
+  margin-inline: 0.6rem;
+}
+
+@media (max-width: 620px) {
+  .site-footer {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .site-footer__sep--wide {
+    display: none;
+  }
+}
+
 /* ------------------------------------------------------------ Loading */
 
 /* The text shows first; the 3D scene loads after it and fades in once its

@@ -1,6 +1,7 @@
 import { useMemo, useSyncExternalStore } from "react";
 import { useNavigate } from "react-router";
 import { CONTACT_EMAIL, experience } from "../data/experience";
+import { SOURCE_URL } from "../data/links";
 import { projects } from "../data/projects";
 import { useI18n } from "../i18n/context";
 import { LOCALES, LOCALE_LABELS, pick } from "../i18n/messages";
@@ -79,6 +80,14 @@ export function useCommands(): Command[] {
         run: () => {
           window.location.href = `mailto:${CONTACT_EMAIL}`;
         },
+      },
+      {
+        id: "go:source",
+        group: t("palette.group.go"),
+        label: t("cmd.source"),
+        detail: "github.com",
+        keywords: "source code github repo repository código fuente ソースコード コード",
+        run: () => void window.open(SOURCE_URL, "_blank", "noopener,noreferrer"),
       },
 
       // `hidden` points are left out on purpose — they're the easter eggs, found

@@ -17,3 +17,6 @@ const PROFILES: Profile[] = [
 ];
 
 export const profiles = PROFILES.filter((profile) => profile.href.length > 0);
+
+/** This site's own code. Shown in the footer and the command palette. */
+export const SOURCE_URL = "https://github.com/axelmaximilianochavez/Portfolio";

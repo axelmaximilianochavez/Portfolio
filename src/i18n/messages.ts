@@ -39,6 +39,9 @@ const en = {
 
   "cmd.home": "Home",
   "cmd.contact": "Email me",
+  "cmd.source": "View this site's code",
+  "footer.built": "Built with React Three Fiber",
+  "footer.source": "Source on GitHub",
   "cmd.lofi.play": "Play lofi",
   "cmd.lofi.pause": "Pause lofi",
   "cmd.typing": "Type a line of code",
@@ -169,6 +172,9 @@ const es: Dictionary = {
 
   "cmd.home": "Inicio",
   "cmd.contact": "Escríbeme",
+  "cmd.source": "Ver el código de este sitio",
+  "footer.built": "Hecho con React Three Fiber",
+  "footer.source": "Código en GitHub",
   "cmd.lofi.play": "Poner lofi",
   "cmd.lofi.pause": "Pausar lofi",
   "cmd.typing": "Escribir una línea de código",
@@ -289,6 +295,9 @@ const ja: Dictionary = {
 
   "cmd.home": "ホーム",
   "cmd.contact": "メールを送る",
+  "cmd.source": "このサイトのコードを見る",
+  "footer.built": "React Three Fiber で制作",
+  "footer.source": "GitHub でソースを見る",
   "cmd.lofi.play": "lofi を再生",
   "cmd.lofi.pause": "lofi を一時停止",
   "cmd.typing": "コードを一行打つ",
