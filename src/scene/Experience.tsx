@@ -5,6 +5,7 @@ import { MathUtils, type Group } from "three";
 import { getFocus } from "./cameraFocus";
 import { isReducedMotion } from "./quality";
 import { Rig } from "./Rig";
+import { markShadowsDirty } from "./shadowUpdates";
 import { OFFSET_X_NEAR, dollyAt, useSceneTarget } from "./sceneConfig";
 import { useScrollViewports } from "./useScrollViewports";
 import { Workspace } from "./desk/Workspace";
@@ -53,6 +54,17 @@ export function Experience() {
         : target.offsetX;
     const offsetY = focused ? 0 : target.offsetY;
     const scale = focused ? 1 : target.scale;
+
+    // The shadow map is not redrawn every frame (see ShadowThrottle), so ask
+    // for a redraw whenever the diorama moves.
+    const g = group.current;
+    if (
+      Math.abs(g.scale.x - scale) > 1e-4 ||
+      Math.abs(g.position.x - offsetX) > 1e-4 ||
+      Math.abs(g.position.y - offsetY) > 1e-4
+    ) {
+      markShadowsDirty();
+    }
 
     if (!settled.current || still) {
       group.current.scale.setScalar(scale);

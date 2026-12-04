@@ -1,11 +1,12 @@
 import { Suspense, useState } from "react";
 import { PerformanceMonitor } from "@react-three/drei";
 import { Canvas } from "@react-three/fiber";
-import { NoToneMapping } from "three";
+import { AgXToneMapping, NoToneMapping } from "three";
 import { ScenePoster } from "../components/ScenePoster";
 import { Experience } from "./Experience";
 import { PostFX } from "./PostFX";
-import { demote, dprFor, hasWebGL, initialTier, useTier } from "./quality";
+import { demote, dprFor, hasWebGL, lite, useTier } from "./quality";
+import { ShadowThrottle } from "./ShadowThrottle";
 
 export function Scene() {
   const tier = useTier();
@@ -28,13 +29,15 @@ export function Scene() {
         // after materials have compiled leaves them sampling a map that no
         // longer exists, so this is decided before the first frame and then left
         // alone; runtime degradation goes through dpr and bloom instead.
-        shadows={initialTier === "low" ? false : "percentage"}
+        shadows={lite ? false : "percentage"}
         gl={{
           // MSAA is redundant once the composer owns the output, and tone
           // mapping is deferred to PostFX. See the note in PostFX.tsx.
-          antialias: false,
+          // Phones skip the composer (one less full-screen HDR pass), so the
+          // renderer does AgX itself and MSAA is on (cheap on mobile GPUs).
+          antialias: lite,
           powerPreference: "high-performance",
-          toneMapping: NoToneMapping,
+          toneMapping: lite ? AgXToneMapping : NoToneMapping,
         }}
         // Metre-scale scene: `near` has to be small because the closest dolly
         // shot sits about a metre from the screen.
@@ -51,10 +54,11 @@ export function Scene() {
           oscillates.
         */}
         <PerformanceMonitor onDecline={demote} />
+        {!lite && <ShadowThrottle />}
 
         <Suspense fallback={null}>
           <Experience />
-          <PostFX />
+          {!lite && <PostFX />}
         </Suspense>
       </Canvas>
     </div>

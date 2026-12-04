@@ -1,6 +1,7 @@
 import { useEffect, useMemo } from "react";
 import { RoundedBox } from "@react-three/drei";
 import { CanvasTexture, RepeatWrapping, SRGBColorSpace } from "three";
+import { lite } from "../quality";
 import { KB_SHELF, ROOM } from "./dimensions";
 
 const PLANK = "#2b241e";
@@ -235,14 +236,17 @@ export function KeyboardShelf() {
       />
 
       {/* Dim fill so the display is legible — same reasoning as the bookshelf's
-          lamp: every other light in the scene points at the desk. */}
-      <pointLight
-        position={[KB_SHELF.x, (lowY + highY) / 2, z + 0.62]}
-        intensity={1.7}
-        distance={1.9}
-        decay={1.6}
-        color="#ffeacb"
-      />
+          lamp: every other light in the scene points at the desk. Skipped on
+          phones to save per-pixel work. */}
+      {!lite && (
+        <pointLight
+          position={[KB_SHELF.x, (lowY + highY) / 2, z + 0.62]}
+          intensity={1.7}
+          distance={1.9}
+          decay={1.6}
+          color="#ffeacb"
+        />
+      )}
     </group>
   );
 }

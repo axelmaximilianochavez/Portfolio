@@ -1,6 +1,7 @@
 import { useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { Color, type Mesh, type MeshBasicMaterial, type PointLight } from "three";
+import { lite } from "../quality";
 import { DESK, PC } from "./dimensions";
 
 const CASE = "#12141a";
@@ -121,13 +122,16 @@ export function GamingPC() {
         </mesh>
       ))}
 
-      {/* Colour spill onto the floor and the desk's underside */}
-      <pointLight
-        ref={glow}
-        position={[PC.width * 0.7, PC.height * 0.5, PC.depth * 0.55]}
-        distance={1.5}
-        decay={1.7}
-      />
+      {/* Colour spill onto the floor and the desk's underside. Skipped on
+          phones: every light adds work to every pixel. */}
+      {!lite && (
+        <pointLight
+          ref={glow}
+          position={[PC.width * 0.7, PC.height * 0.5, PC.depth * 0.55]}
+          distance={1.5}
+          decay={1.7}
+        />
+      )}
     </group>
   );
 }

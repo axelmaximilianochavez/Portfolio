@@ -1,5 +1,6 @@
 import { useEffect, useMemo } from "react";
 import { CanvasTexture, CatmullRomCurve3, Color, SRGBColorSpace, Vector3 } from "three";
+import { lite } from "../quality";
 import { ROOM, SIGN } from "./dimensions";
 
 const TEX_W = 1120;
@@ -182,14 +183,16 @@ export function NeonSign({ label, accent }: NeonSignProps) {
       </mesh>
 
       {/* Wash on the wall behind, so the sign reads as a light source rather
-          than a bright decal. */}
-      <pointLight
-        position={[0, 0, 0.16]}
-        color={accent}
-        intensity={WASH_GAIN * BRIGHTNESS}
-        distance={1.5}
-        decay={1.6}
-      />
+          than a bright decal. Skipped on phones to save per-pixel work. */}
+      {!lite && (
+        <pointLight
+          position={[0, 0, 0.16]}
+          color={accent}
+          intensity={WASH_GAIN * BRIGHTNESS}
+          distance={1.5}
+          decay={1.6}
+        />
+      )}
     </group>
   );
 }

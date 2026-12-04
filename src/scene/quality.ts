@@ -13,7 +13,8 @@ import { useSyncExternalStore } from "react";
  * gets motion sickness still wants the bloom.
  */
 
-export type Tier = "high" | "low";
+/** "min" = low with pixel ratio 1, for a phone that still can't keep up. */
+export type Tier = "high" | "low" | "min";
 
 /**
  * Initial guess at what this machine can do.
@@ -25,13 +26,16 @@ export type Tier = "high" | "low";
  * render would undo that. Modern browsers also mask WEBGL_debug_renderer_info to
  * a generic string, so sniffing the GPU name mostly doesn't work anyway.
  *
- * So this only catches the unambiguous low end and leaves the real judgement to
- * measured frame rate, which is the thing we actually care about. Erring toward
- * "high" is the right bias: `demote()` fixes a wrong guess within a couple of
- * seconds, whereas guessing "low" on a capable phone is never revisited.
+ * So this only catches the clear low end and leaves the rest to measured frame
+ * rate. Phones start "low" on purpose: even a fast phone has a small GPU, and
+ * shadows can only be chosen once, before the first frame.
  */
 function detect(): Tier {
   if (typeof navigator === "undefined") return "high";
+
+  // Phones and tablets. iOS reports no deviceMemory, so the checks below
+  // miss iPhones; a touch-first screen is the reliable sign.
+  if (window.matchMedia?.("(pointer: coarse)").matches) return "low";
 
   // Non-standard but widely shipped on Chrome/Android, and the single most
   // reliable indicator of a cheap device. Reported in GiB, rounded down.
@@ -55,6 +59,12 @@ function detect(): Tier {
  */
 export const initialTier: Tier = detect();
 
+/**
+ * Light build of the scene, fixed at load: no shadows, fewer lights, smaller
+ * screen texture. These can't change later without recompiling materials.
+ */
+export const lite = initialTier !== "high";
+
 let tier: Tier = initialTier;
 const listeners = new Set<() => void>();
 
@@ -74,8 +84,8 @@ export function getTier(): Tier {
  * few seconds is worse than running slightly below the machine's ceiling.
  */
 export function demote() {
-  if (tier === "low") return;
-  tier = "low";
+  if (tier === "min") return;
+  tier = tier === "high" ? "low" : "min";
   emit();
 }
 
@@ -90,7 +100,9 @@ export function useTier(): Tier {
 
 /** Pixel ratio ceiling. 2 is already a cap — 3x retina would draw 9x the pixels. */
 export function dprFor(value: Tier): number | [number, number] {
-  return value === "low" ? 1 : [1, 2];
+  if (value === "high") return [1, 2];
+  // 1.5 keeps text on the monitor readable on a phone; 1 is the last resort.
+  return value === "low" ? [1, 1.5] : 1;
 }
 
 /* ------------------------------------------------------------------- Motion */

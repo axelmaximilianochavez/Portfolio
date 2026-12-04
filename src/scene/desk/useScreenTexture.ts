@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { CanvasTexture, SRGBColorSpace } from "three";
-import { isReducedMotion } from "../quality";
+import { isReducedMotion, lite } from "../quality";
 
 /**
  * The monitor's contents, drawn to a 2D canvas and fed to the scene as a
@@ -382,17 +382,25 @@ function drawDashboard(
 /* -------------------------------------------------------------------- hook */
 
 /** Redraws per second. 60 would waste CPU on 2D canvas work nothing can see. */
-const FPS = 18;
+const FPS = lite ? 9 : 18;
+
+/**
+ * Canvas size vs. the W×H layout. On phones the screen is small on the page,
+ * so half size looks the same and costs a quarter to draw and upload.
+ */
+const RES = lite ? 0.5 : 1;
 
 export function useScreenTexture(accent: string) {
   const maxAnisotropy = useThree((state) => state.gl.capabilities.getMaxAnisotropy());
 
   const { texture, ctx, charW } = useMemo(() => {
     const canvas = document.createElement("canvas");
-    canvas.width = W;
-    canvas.height = H;
+    canvas.width = W * RES;
+    canvas.height = H * RES;
 
     const context = canvas.getContext("2d")!;
+    // Drawing code keeps using W×H units.
+    context.scale(RES, RES);
     context.font = `${FONT_SIZE}px ui-monospace, "SF Mono", Menlo, monospace`;
     context.textBaseline = "alphabetic";
 
