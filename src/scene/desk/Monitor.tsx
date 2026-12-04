@@ -1,0 +1,53 @@
+import { useMemo } from "react";
+import { Color } from "three";
+import { SCREEN } from "./dimensions";
+import { useScreenTexture } from "./useScreenTexture";
+
+type MonitorProps = {
+  /** Route accent, threaded into the dashboard on the right half. */
+  accent: string;
+  /**
+   * Emissive multiplier. Must stay above 1 so the bright parts of the screen
+   * exceed PostFX's bloom threshold and actually glow.
+   */
+  glow?: number;
+};
+
+export function Monitor({ accent, glow = 2.15 }: MonitorProps) {
+  const screen = useScreenTexture(accent);
+
+  const panelW = SCREEN.width + SCREEN.bezel * 2;
+  const panelH = SCREEN.height + SCREEN.bezel * 2;
+
+  // A Color is allowed to exceed 1, and MeshBasicMaterial outputs
+  // `color * map` — so this is what pushes the bright parts of the screen over
+  // PostFX's bloom threshold. See the material note below.
+  const tint = useMemo(() => new Color(glow, glow, glow), [glow]);
+
+  return (
+    <group position={[0, SCREEN.centreY, SCREEN.z]}>
+      {/* Bezel */}
+      <mesh castShadow>
+        <boxGeometry args={[panelW, panelH, 0.028]} />
+        <meshStandardMaterial color="#15161a" roughness={0.55} metalness={0.3} />
+      </mesh>
+
+      {/* The glass.
+       *
+       * MeshBasicMaterial, not Standard: a lit material puts a specular
+       * hotspot right in the middle of the panel, because the spill light that
+       * this screen is supposed to be *emitting* sits 0.35m in front of it and
+       * reflects straight back. three has no per-object light exclusion in the
+       * forward path (light layers are tested against the camera, not the
+       * mesh), so the fix is a material that ignores lights altogether.
+       *
+       * Basic materials cap at the map's own values, hence the >1 tint above
+       * to get HDR values for bloom. */}
+      <mesh position={[0, 0, 0.0155]}>
+        <planeGeometry args={[SCREEN.width, SCREEN.height]} />
+        <meshBasicMaterial map={screen} color={tint} />
+      </mesh>
+
+    </group>
+  );
+}

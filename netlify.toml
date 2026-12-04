@@ -1,0 +1,33 @@
+# Netlify deployment.
+#
+# Kept in the repo rather than configured in the dashboard so the build is
+# reproducible and reviewable: a redirect rule that only exists in a web UI is
+# invisible to anyone reading the project.
+
+[build]
+  command = "pnpm build"
+  publish = "dist"
+
+[build.environment]
+  # Vite 8 needs Node 20.19+ / 22.12+. Pinned so a change to Netlify's default
+  # image can't move it underneath us.
+  NODE_VERSION = "22"
+
+# ------------------------------------------------ Redirects, headers and caching
+#
+# NOT HERE ANY MORE. They live in src/data/deployRules.ts and are written into the
+# build output as `_redirects` and `_headers`.
+#
+# The reason is the deploy method. This file is only read from the root of a
+# git-connected build, so a manual deploy — dragging `dist` onto the Netlify
+# dashboard — uploads the publish directory and never sees it. Every rule that used
+# to be in this section would silently vanish from the live site: no SPA fallback,
+# no CSP, no X-Frame-Options, nothing in the logs to say so.
+#
+# `_redirects` and `_headers` sit at the root of the publish directory, so they
+# travel with the upload and behave identically when Netlify runs the build. One
+# mechanism for both, rather than one that works only when someone remembers which
+# kind of deploy they are doing.
+#
+# What stays below is the build configuration, which only applies when Netlify is
+# the one building.

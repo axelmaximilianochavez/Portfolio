@@ -1,0 +1,53 @@
+<!--
+  Site mark: the A from "Axel", drawn as a neon tube.
+
+  The glow is not decoration for its own sake — the 3D scene has a cyan neon sign
+  reading AXEL CHAVEZ on the wall behind the desk, and this is that sign at 16px.
+  Same cyan as the accent custom property in global.css, same near-black as its bg.
+
+  NOTE: no double hyphens anywhere in these comments. This file is parsed as XML,
+  where a double hyphen inside a comment is a hard syntax error — spelling the CSS
+  variable names out cost this file a silent "cannot be decoded" and a blank tab
+  icon, which is invisible until you look at a browser tab.
+
+  Designed on a 64-unit grid and checked at 16/20/24/32px, which is the only size
+  range that matters for a favicon:
+  - The tile is deliberate. A bare cyan glyph on transparent disappears against a
+    light tab bar (#6ee7ff on white is nowhere near enough contrast), so the mark
+    carries its own dark background and reads identically in either theme.
+  - Crossbar at y=39 rather than centred: it opens up the counter, which is the
+    first thing to fill in and turn the letter into a blob when it is rasterised
+    down to 16px.
+  - The crossbar's ends stop at x=21/43, inside the legs at every y it spans, so
+    they do not poke out past the diagonals — flush at 180px, no bumps at 16px.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="stroke" x1="14" y1="8" x2="52" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#a5f5ff" />
+      <stop offset="1" stop-color="#3aa9ff" />
+    </linearGradient>
+    <!-- Light spilling onto the tile from above the letter, so the background is
+         not a flat black square at large sizes. -->
+    <radialGradient id="lift" cx="32" cy="10" r="46" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#6ee7ff" stop-opacity=".16" />
+      <stop offset="1" stop-color="#6ee7ff" stop-opacity="0" />
+    </radialGradient>
+    <filter id="glow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="2.6" />
+    </filter>
+  </defs>
+
+  <rect width="64" height="64" rx="15" fill="#0b0b0f" />
+  <rect width="64" height="64" rx="15" fill="url(#lift)" />
+  <rect x=".5" y=".5" width="63" height="63" rx="14.5" fill="none" stroke="#6ee7ff" stroke-opacity=".22" />
+
+  <!-- The bloom: the same two paths, blurred, under the crisp ones. -->
+  <g filter="url(#glow)" opacity=".85">
+    <path d="M15 50 32 14 49 50" fill="none" stroke="#6ee7ff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M21 39h22" fill="none" stroke="#6ee7ff" stroke-width="8" />
+  </g>
+
+  <path d="M15 50 32 14 49 50" fill="none" stroke="url(#stroke)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M21 39h22" fill="none" stroke="url(#stroke)" stroke-width="8" />
+</svg>

@@ -1,0 +1,133 @@
+import { useRef } from "react";
+import { useFrame } from "@react-three/fiber";
+import { Color, type Mesh, type MeshBasicMaterial, type PointLight } from "three";
+import { DESK, PC } from "./dimensions";
+
+const CASE = "#12141a";
+const GLASS = "#1b2028";
+
+/** Base hues for the three intake fans, spread around the wheel. */
+const FAN_HUES = [0.52, 0.78, 0.62];
+
+/**
+ * Gaming tower under the desk, with a glass side panel and RGB intake fans.
+ *
+ * The RGB is doing real work, not just decoration. Everything else in the
+ * footwell was invisible — the desktop blocks the screen bar's beam and 0.17
+ * ambient leaves any albedo near-black, which is why the subwoofer had to move
+ * out from under here. A case that emits its own light solves that for itself
+ * and throws some colour onto the floor and the desk's underside as a bonus.
+ *
+ * Fan rings are MeshBasicMaterial with >1 colours so they clear PostFX's bloom
+ * threshold, same approach as the monitor and the light bar.
+ */
+export function GamingPC() {
+  const fans = useRef<(Mesh | null)[]>([]);
+  const glow = useRef<PointLight>(null);
+  const scratch = useRef(new Color());
+
+  useFrame((state) => {
+    const t = state.clock.elapsedTime;
+
+    // Slow hue drift, offset per fan — the signature RGB cycle. Slow enough to
+    // read as ambient life rather than a disco.
+    fans.current.forEach((fan, i) => {
+      if (!fan) return;
+      const hue = (FAN_HUES[i] + t * 0.035) % 1;
+      scratch.current.setHSL(hue, 0.85, 0.5).multiplyScalar(2.3);
+      (fan.material as MeshBasicMaterial).color.copy(scratch.current);
+    });
+
+    // The spill light follows the average of the fans.
+    if (glow.current) {
+      const hue = (FAN_HUES[0] + 0.1 + t * 0.035) % 1;
+      glow.current.color.setHSL(hue, 0.5, 0.55);
+      glow.current.intensity = 0.95 + Math.sin(t * 1.7) * 0.08;
+    }
+  });
+
+  const floorY = -DESK.height;
+  /** Fan positions up the front face. */
+  const fanYs = [0.1, 0.22, 0.34];
+
+  return (
+    <group position={[PC.x, floorY, PC.z]}>
+      {/* Chassis */}
+      <mesh position={[0, PC.height / 2, 0]} castShadow receiveShadow>
+        <boxGeometry args={[PC.width, PC.height, PC.depth]} />
+        <meshStandardMaterial color={CASE} roughness={0.45} metalness={0.35} />
+      </mesh>
+
+      {/* Tempered-glass side panel, facing the camera side.
+          Simple transparency rather than real transmission — a physical glass
+          material here would cost a screen-space pass for a prop that occupies a
+          few hundred pixels. */}
+      <mesh position={[PC.width / 2 + 0.002, PC.height / 2, 0]} rotation={[0, Math.PI / 2, 0]}>
+        <planeGeometry args={[PC.depth * 0.9, PC.height * 0.88]} />
+        <meshStandardMaterial
+          color={GLASS}
+          roughness={0.12}
+          metalness={0.2}
+          transparent
+          opacity={0.42}
+        />
+      </mesh>
+
+      {/* Intake fans on the front face (+z), seen through the glass edge */}
+      {fanYs.map((y, i) => (
+        <group key={y} position={[0, y, PC.depth / 2 + 0.003]}>
+          {/* Ring */}
+          <mesh
+            ref={(node) => {
+              fans.current[i] = node;
+            }}
+          >
+            <torusGeometry args={[0.036, 0.006, 10, 28]} />
+            <meshBasicMaterial />
+          </mesh>
+          {/* Hub and blades, dark so the ring reads as the light source */}
+          <mesh>
+            <cylinderGeometry args={[0.012, 0.012, 0.008, 12]} />
+            <meshStandardMaterial color="#0c0e12" roughness={0.7} />
+          </mesh>
+          <mesh rotation={[Math.PI / 2, 0, 0]}>
+            <cylinderGeometry args={[0.033, 0.033, 0.004, 20]} />
+            <meshStandardMaterial color="#15181e" roughness={0.75} />
+          </mesh>
+        </group>
+      ))}
+
+      {/* GPU: a slab across the interior with its own lit edge */}
+      <mesh position={[0, PC.height * 0.55, -0.02]} castShadow>
+        <boxGeometry args={[PC.width * 0.82, 0.045, PC.depth * 0.62]} />
+        <meshStandardMaterial color="#181b21" roughness={0.5} metalness={0.4} />
+      </mesh>
+      <mesh position={[PC.width / 2 - 0.008, PC.height * 0.55 + 0.024, -0.02]} rotation={[-Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[0.006, PC.depth * 0.5]} />
+        <meshBasicMaterial color={[2.0, 2.4, 3.0]} />
+      </mesh>
+
+      {/* Front power LED */}
+      <mesh position={[0, PC.height - 0.03, PC.depth / 2 + 0.003]}>
+        <circleGeometry args={[0.005, 12]} />
+        <meshBasicMaterial color={[2.6, 2.6, 2.8]} />
+      </mesh>
+
+      {/* Feet */}
+      {[-1, 1].map((side) => (
+        <mesh key={side} position={[side * (PC.width / 2 - 0.03), 0.006, 0]} castShadow>
+          <boxGeometry args={[0.03, 0.012, PC.depth * 0.8]} />
+          <meshStandardMaterial color="#0b0d10" roughness={0.8} />
+        </mesh>
+      ))}
+
+      {/* Colour spill onto the floor and the desk's underside */}
+      <pointLight
+        ref={glow}
+        position={[PC.width * 0.7, PC.height * 0.5, PC.depth * 0.55]}
+        distance={1.5}
+        decay={1.7}
+      />
+    </group>
+  );
+}

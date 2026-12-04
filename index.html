@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <!--
+      Three files, each for a client that cannot use the others. Order matters:
+      a browser takes the LAST icon it understands, so the .ico is declared first
+      and only the browsers that can't read SVG stop there.
+
+      - favicon.ico  — 16+32px raster, for legacy browsers and the crawlers that
+                       request /favicon.ico blindly (Slack, feed readers).
+      - favicon.svg  — the real mark; scales to whatever the tab strip asks for.
+      - apple-touch-icon — iOS home screen. Full-bleed and square-cornered on
+                       purpose: iOS applies its own rounded mask, so shipping the
+                       rounded tile would have its corners clipped a second time.
+    -->
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0b0b0f" />
+    <meta
+      name="description"
+      content="Full stack engineer. TypeScript from schema to shader."
+    />
+    <title>Axel Chavez — Portfolio</title>
+    <link rel="canonical" href="__SITE_URL__/" />
+
+    <!--
+      Social card.
+
+      These tags are the only thing a scraper sees: LinkedIn, Slack and X do not
+      run JavaScript, so the per-locale title the app sets at runtime never
+      reaches them. One strong English card beats three that never get read.
+
+      The image is a real frame from the scene rather than a wordmark, and it
+      doubles as the poster shown when WebGL is unavailable.
+
+      ⚠️  THIS FILE IS A TEMPLATE. The title, description, canonical, og:* and
+      twitter:* values below are REWRITTEN PER ROUTE at build time by the
+      prerender-routes plugin in vite.config.ts, from the table in
+      src/data/pageMeta.ts — including for this page. Editing the copy here
+      changes nothing that ships; edit pageMeta.ts. The tags must stay present and
+      on one line each, though: the plugin matches them by pattern and fails the
+      build if it can't find one.
+    -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Axel Chavez" />
+    <meta property="og:title" content="Axel Chavez — Full stack engineer" />
+    <meta
+      property="og:description"
+      content="Full stack engineer in Tokyo. TypeScript from schema to shader — this desk included."
+    />
+    <meta property="og:url" content="__SITE_URL__/" />
+    <meta property="og:image" content="__SITE_URL__/og.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="A dark 3D workspace: a developer at an ultrawide monitor showing code, with snowboards and mechanical keyboards on the wall behind."
+    />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:locale:alternate" content="es_ES" />
+    <meta property="og:locale:alternate" content="ja_JP" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Axel Chavez — Full stack engineer" />
+    <meta
+      name="twitter:description"
+      content="Full stack engineer in Tokyo. TypeScript from schema to shader — this desk included."
+    />
+    <meta name="twitter:image" content="__SITE_URL__/og.jpg" />
+
+    <!--
+      Person schema.
+
+      What it's for: search engines use it to connect this site to a person rather
+      than treating it as an anonymous page, which is what puts a name-and-role
+      panel next to a query for the name. Site-wide, not per route, so it stays in
+      the template and the prerender step leaves it alone.
+
+      `sameAs` is what tells Google these profiles are the same person as this site,
+      which is how a search for the name can return one identity instead of three
+      unrelated results. It must stay in sync with src/data/links.ts, which renders
+      the same URLs on the contact page.
+    -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "Axel Chavez",
+        "jobTitle": "Front-end focused full stack engineer",
+        "url": "__SITE_URL__/",
+        "email": "mailto:axel.chavez6@gmail.com",
+        "sameAs": [
+          "https://github.com/axelmaximilianochavez",
+          "https://www.linkedin.com/in/axel-chavez"
+        ],
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Tokyo",
+          "addressCountry": "JP"
+        },
+        "knowsLanguage": ["en", "es", "ja"]
+      }
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+
+    <!--
+      Netlify Forms detection stub. NOT dead code, and not removable.
+
+      Netlify discovers forms by parsing this file at build time. The real form is
+      rendered by React at runtime, so it is invisible to that parser, and without
+      this twin every submission would 404. Field names and the form name must stay
+      in sync with components/ContactForm.tsx.
+    -->
+    <form name="contact" data-netlify="true" netlify-honeypot="bot-field" hidden>
+      <input type="text" name="name" />
+      <input type="email" name="email" />
+      <textarea name="message"></textarea>
+      <input type="text" name="bot-field" />
+    </form>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

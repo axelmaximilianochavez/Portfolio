@@ -1,0 +1,97 @@
+import { RoundedBox } from "@react-three/drei";
+import { DESK, SPEAKERS } from "./dimensions";
+
+const CABINET = "#15171b";
+/** Slightly lighter than the satellites so it separates from the dark floor. */
+const SUB_CABINET = "#262a31";
+const CONE = "#0e0f12";
+
+/** Driver cone: a shallow dark disc with a dust-cap in the middle. */
+function Driver({
+  radius,
+  position,
+}: {
+  radius: number;
+  position: [number, number, number];
+}) {
+  return (
+    <group position={position}>
+      <mesh rotation={[Math.PI / 2, 0, 0]}>
+        <cylinderGeometry args={[radius, radius * 0.82, 0.006, 20]} />
+        <meshStandardMaterial color={CONE} roughness={0.85} />
+      </mesh>
+      <mesh position={[0, 0, 0.004]}>
+        <sphereGeometry args={[radius * 0.3, 14, 10]} />
+        <meshStandardMaterial color="#1b1d22" roughness={0.5} metalness={0.3} />
+      </mesh>
+    </group>
+  );
+}
+
+/**
+ * Logitech-style 2.1 set: two satellites on the desk flanking the monitor, and
+ * the subwoofer on the FLOOR under the desk.
+ *
+ * The sub belongs on the floor, not the desktop — that's where these actually
+ * get put, and a 24cm cube on the desk would dominate the surface. It also puts
+ * something in the footwell, which reads as a real room rather than a display.
+ */
+export function Speakers() {
+  const satY = SPEAKERS.satHeight / 2;
+
+  return (
+    <group>
+      {[-1, 1].map((side) => (
+        <group
+          key={side}
+          position={[side * SPEAKERS.satelliteX, satY, SPEAKERS.satelliteZ]}
+          // Toed in toward the listener, the way you'd actually aim them.
+          rotation={[0, -side * 0.28, 0]}
+        >
+          <RoundedBox
+            args={[SPEAKERS.satWidth, SPEAKERS.satHeight, SPEAKERS.satDepth]}
+            radius={0.008}
+            smoothness={3}
+            castShadow
+          >
+            <meshStandardMaterial color={CABINET} roughness={0.65} />
+          </RoundedBox>
+
+          {/* Mid driver and tweeter on the front face */}
+          <Driver radius={0.026} position={[0, -0.028, SPEAKERS.satDepth / 2 + 0.002]} />
+          <Driver radius={0.013} position={[0, 0.045, SPEAKERS.satDepth / 2 + 0.002]} />
+        </group>
+      ))}
+
+      {/* Subwoofer, on the floor */}
+      <group
+        position={[
+          SPEAKERS.subX,
+          -DESK.height + SPEAKERS.subSize / 2,
+          SPEAKERS.subZ,
+        ]}
+        rotation={[0, 0.35, 0]}
+      >
+        <RoundedBox
+          args={[SPEAKERS.subSize, SPEAKERS.subSize, SPEAKERS.subSize * 0.92]}
+          radius={0.01}
+          smoothness={3}
+          castShadow
+          receiveShadow
+        >
+          <meshStandardMaterial color={SUB_CABINET} roughness={0.7} />
+        </RoundedBox>
+
+        {/* Side-firing driver plus its port. Driver faces +z by construction, so
+            the whole group turns a quarter turn to aim it along +x. */}
+        <group rotation={[0, Math.PI / 2, 0]}>
+          <Driver radius={0.062} position={[0, 0.02, SPEAKERS.subSize / 2 + 0.002]} />
+          <mesh position={[0, -0.075, SPEAKERS.subSize / 2 + 0.001]} rotation={[Math.PI / 2, 0, 0]}>
+            <cylinderGeometry args={[0.022, 0.022, 0.004, 18]} />
+            <meshStandardMaterial color="#08090b" roughness={0.9} />
+          </mesh>
+        </group>
+      </group>
+    </group>
+  );
+}

@@ -1,0 +1,1558 @@
+:root {
+  --bg: #0b0b0f;
+  --fg: #f2f2f5;
+  --muted: #8a8a99;
+  --line: #23232b;
+  --accent: #6ee7ff;
+
+  --gutter: clamp(1.25rem, 4vw, 3rem);
+
+  color-scheme: dark;
+  /* CJK faces appended explicitly: `system-ui` resolves to a Japanese-capable
+     font on Japanese systems but not reliably elsewhere, so a Japanese visitor on
+     an English-locale machine would otherwise get patchy glyph fallback. */
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, "Hiragino Sans", "Noto Sans JP", "Yu Gothic", Meiryo,
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  /*
+   * Reserved always, so that hiding overflow for the command palette doesn't
+   * change the layout width. Without this, opening the palette on a platform
+   * with classic scrollbars would resize the canvas and shift every column
+   * underneath the overlay.
+   */
+  scrollbar-gutter: stable;
+}
+
+html[data-palette-open] {
+  overflow: hidden;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+}
+
+/* ---------------------------------------------------------------- 3D layer */
+
+/*
+ * Fixed, full-viewport, and now INTERACTIVE — the keyboard in the scene is
+ * clickable, which needs the canvas to receive pointer events.
+ *
+ * That inverts the earlier arrangement, so the DOM layer has to opt out instead:
+ * `.content` is pointer-events: none and the pieces that genuinely need input
+ * opt back in (see the Content layer section). The consequence is that the hero
+ * and the transparent `.reveal` run pass clicks through to the desk, while the
+ * panels below still capture them normally.
+ *
+ * The Rig still tracks the pointer on `window` rather than through canvas events,
+ * so parallax is unaffected either way.
+ */
+.scene {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+}
+
+canvas {
+  display: block;
+}
+
+/* --------------------------------------------------------------- Chrome/nav */
+
+.nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--gutter);
+}
+
+/* Scrim that keeps the nav legible over the 3D.
+ *
+ * It is a SIBLING of the nav, not a pseudo-element on it. On `.nav` (z-index
+ * 10) a `z-index: -1` child still paints inside the nav's stacking context —
+ * i.e. above `.content` — so it washed out real page text as it scrolled past.
+ * At z-index 0 it lands above the canvas and below the content instead:
+ * it dims the scene and nothing else. */
+.nav-scrim {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 0;
+  height: 9rem;
+  background: linear-gradient(
+    to bottom,
+    var(--bg) 0%,
+    color-mix(in oklab, var(--bg) 70%, transparent) 45%,
+    transparent 100%
+  );
+  pointer-events: none;
+}
+
+/*
+ * Opaque bar behind the nav, faded in with scroll.
+ *
+ * This one IS a `z-index: -1` child of `.nav`, so unlike the `.nav-scrim` above
+ * it paints inside the nav's stacking context and therefore above `.content` —
+ * which is exactly what's wanted here. The earlier bug was a translucent
+ * gradient that dimmed page text while staying see-through; a near-opaque bar
+ * that only exists once you've scrolled hides the content cleanly instead.
+ *
+ * Without it, page text scrolling under the fixed nav collides with the nav's own
+ * text. Most visible at narrow widths, where panels are tall enough to reach it.
+ */
+.nav::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--bg);
+  /*
+   * Ramps 0 → 1 between 0.5 and ~1.1 viewports scrolled: after the hero has
+   * finished fading (~0.45) so it never dims the headline, and fully opaque well
+   * before any panel text reaches the nav band.
+   *
+   * Fully opaque, not 0.94 — at 6% bleed, white 36px headings still ghosted
+   * visibly through it. The top of the frame is already darkened by `.nav-scrim`
+   * anyway, so a solid bar costs little.
+   */
+  opacity: clamp(0, calc((var(--scroll-vh, 0) - 0.5) * 1.7), 1);
+  pointer-events: none;
+}
+
+.nav__wordmark {
+  color: var(--fg);
+  /* The tracking makes this wide enough to wrap into two lines on a phone,
+     which reads as a layout bug rather than a logo. */
+  white-space: nowrap;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+.nav__links {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.75rem, 2vw, 1.75rem);
+  font-size: 0.8125rem;
+  letter-spacing: 0.08em;
+}
+
+.nav__links > * {
+  white-space: nowrap;
+}
+
+.nav__links a {
+  color: var(--muted);
+  text-decoration: none;
+  transition: color 180ms ease;
+}
+
+.nav__links a:hover,
+.nav__links a:focus-visible,
+.nav__links a.active {
+  color: var(--fg);
+}
+
+/* Language switcher, sitting at the end of the nav links. */
+.lang {
+  display: flex;
+  align-items: center;
+  gap: 0.1rem;
+  margin-left: 0.35rem;
+  padding-left: clamp(0.6rem, 1.5vw, 1.1rem);
+  border-left: 1px solid var(--line);
+}
+
+.lang__option {
+  padding: 0.2rem 0.4rem;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: color 180ms ease, background-color 180ms ease;
+}
+
+.lang__option:hover,
+.lang__option:focus-visible {
+  color: var(--fg);
+}
+
+.lang__option[aria-checked="true"] {
+  background: color-mix(in oklab, var(--accent) 16%, transparent);
+  color: var(--accent);
+}
+
+/* ------------------------------------------------------------ Content layer */
+
+/*
+ * Transparent to pointer events so clicks in the hero and the `.reveal` gap
+ * reach the canvas. Anything that needs input opts back in below — without this
+ * `.content`'s own box spans the whole page and would swallow every click even
+ * where nothing is painted.
+ */
+.content {
+  position: relative;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* Panels capture input: they hold links, and where they're opaque they should
+   block the scene behind them anyway. */
+.panel,
+.detail {
+  pointer-events: auto;
+}
+
+/* Hero text stays selectable. It sits on the left, clear of the desk, so this
+   costs nothing in click-through. */
+.hero__title,
+.hero__subtitle,
+.hint {
+  pointer-events: auto;
+}
+
+/* Sticky, not static: the hero pins to the viewport and the content sheet
+   slides up over it. That removes the collision where hero text scrolled under
+   the fixed nav, and it means the 3D object is only ever behind the hero or
+   behind a solid panel — never behind text that needs to stay readable. */
+.hero {
+  position: sticky;
+  top: 0;
+  display: flex;
+  height: 100svh;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: var(--gutter);
+}
+
+/*
+ * Hero fades out as soon as you scroll.
+ *
+ * Applied to `.hero` itself, not to the text, so the ::before legibility scrim
+ * fades with it — otherwise a dark gradient would stay parked over the desk
+ * after the words had gone.
+ *
+ * `--scroll-vh` counts viewports scrolled (published in useScrollProgress), so
+ * the fade completes over ~0.45 of a viewport and takes the same physical
+ * distance regardless of how long the page is. The variable is missing until the
+ * first scroll event, hence the 0 fallback.
+ */
+.hero {
+  opacity: clamp(0, calc(1 - var(--scroll-vh, 0) * 2.2), 1);
+  transform: translateY(calc(var(--scroll-vh, 0) * -2.5rem));
+  will-change: opacity, transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero {
+    transform: none;
+  }
+}
+
+/* The transparent stretch the dolly plays out over. Height is what buys the
+   uninterrupted view — shorter and the work panel starts covering the desk
+   before the camera has finished moving. */
+.reveal {
+  height: 90svh;
+}
+
+/* Legibility scrim. The scene offsets the object to the right on this route,
+   but chrome throws bright speculars a long way — the headline still needs a
+   floor under it on the left third. */
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    100deg,
+    color-mix(in oklab, var(--bg) 90%, transparent) 0%,
+    color-mix(in oklab, var(--bg) 70%, transparent) 26%,
+    transparent 55%
+  );
+  pointer-events: none;
+}
+
+.hero__title {
+  margin: 0 0 0.75rem;
+  max-width: 15ch;
+  /* Greedy wrapping filled line one and left "end." alone, splitting the phrase
+     mid-clause. `balance` distributes the words evenly instead, which lands the
+     break after the comma. Degrades to greedy wrapping where unsupported, so no
+     fallback needed. */
+  text-wrap: balance;
+  font-size: clamp(2.5rem, 7.5vw, 5.25rem);
+  font-weight: 600;
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+}
+
+.hero__subtitle {
+  margin: 0;
+  max-width: 34ch;
+  color: var(--muted);
+  font-size: clamp(0.9375rem, 1.6vw, 1.125rem);
+  line-height: 1.5;
+}
+
+.hint {
+  margin-top: clamp(2rem, 6vh, 4rem);
+  color: var(--muted);
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/*
+ * The scene veil — the panels' legibility floor, moved off the panels themselves.
+ *
+ * `z-index: -1` inside `.content` (which is z-index 1) paints at the bottom of
+ * that stacking context: above the canvas at z-index 0, below every panel. Same
+ * trick as `.nav::after`.
+ *
+ * Fixed and viewport-sized, so there is no edge anywhere — the earlier
+ * per-panel gradient had to fall off toward the right, which is exactly what
+ * capped the content at 62% and made the rows read as half-width. A uniform
+ * veil dims the desk instead of hiding a strip of it, so text can run the full
+ * measure and the 3D stays legible underneath the whole way down.
+ *
+ * Not backdrop-filter: the blur would only cover the veil's own box and still
+ * cut a hard line at its edge, plus it costs a full-viewport pass every frame.
+ */
+.scene-veil {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  /* 84%, not the 74% this started at: the company names read fine either way,
+     but the 15px muted summary column crossing the keyboard and the drawing
+     tablet — the two brightest things on the desk — did not. */
+  background: color-mix(in oklab, var(--bg) 84%, transparent);
+  /*
+   * Held at 0 until 0.7 viewports scrolled, full by ~1.3. That start point is
+   * deliberately LATE — the `.reveal` stretch above exists so the camera dolly
+   * plays out over an unobstructed scene, and ramping from the hero fade (~0.45)
+   * would dim the one moment the desk is meant to be showing off. By 0.7 the
+   * dolly has landed and the first rows are still below the fold.
+   */
+  opacity: clamp(0, calc((var(--scroll-vh, 0) - 0.7) * 1.7), 1);
+  pointer-events: none;
+  will-change: opacity;
+}
+
+.panel {
+  position: relative;
+  padding: clamp(3rem, 10vh, 7rem) var(--gutter);
+}
+
+/* Prose keeps a measure — for reading comfort now, not for contrast. The
+   experience rows opt out below and span the gutter-to-gutter width. */
+.panel .prose {
+  max-width: 62ch;
+}
+
+/* Divider between panels. Now a plain hairline: with the veil there is no
+   right-hand falloff for it to match, and the content it separates is
+   full-width, so a line that faded out mid-panel would look truncated. */
+.panel + .panel::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: var(--gutter);
+  right: var(--gutter);
+  height: 1px;
+  background: var(--line);
+  pointer-events: none;
+}
+
+.panel__heading {
+  margin: 0 0 2.5rem;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+/* Narrow screens put full-width text over the busiest part of the render, and
+   the type is smaller there too — so the veil goes heavier. */
+@media (max-width: 900px) {
+  .scene-veil {
+    background: color-mix(in oklab, var(--bg) 92%, transparent);
+  }
+}
+
+/* ------------------------------------------------------------------- Flags */
+
+/*
+ * Sized in `em` so the flag tracks whatever text it sits beside — it appears at
+ * two different font sizes (the list's 13px location column and the detail
+ * page's 14px definition list) and needs no separate rule for each.
+ *
+ * The hairline matters: Japan's flag is mostly white and Canada's has white
+ * thirds, so without an edge they bleed into any light backdrop and lose their
+ * shape.
+ */
+.flag {
+  display: inline-block;
+  width: 1.125em;
+  height: 0.75em;
+  margin-right: 0.5em;
+  vertical-align: -0.08em;
+  border-radius: 1.5px;
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--fg) 16%, transparent);
+}
+
+/* ------------------------------------------------------------- Experience */
+
+.exp-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/*
+ * Three columns mirroring the old work list: company, role/summary, location.
+ * `--accent` is set per row inline from the position's own colour, so the hover
+ * state matches whatever the scene tints to on that route.
+ *
+ * Full width now that the veil replaced the per-panel gradient — the location
+ * column sits hard against the right gutter, which is what makes this read as an
+ * index rather than a paragraph with a column of dates stuck to it.
+ */
+.exp-list__item {
+  position: relative;
+  display: grid;
+  /* rem, not ch: `ch` in grid-template-columns resolves against the grid
+     container's 16px font, not the display-size company name, so 20ch came out
+     ~160px and wrapped "Woven by Toyota" and "Banco Consorcio" onto two lines.
+     The upper bound grew with the type. */
+  grid-template-columns: minmax(10rem, 22rem) 1fr auto;
+  gap: 0.5rem clamp(1.5rem, 4vw, 3.5rem);
+  align-items: baseline;
+  padding: clamp(1.5rem, 3.4vh, 2.5rem) 0;
+  border-bottom: 1px solid var(--line);
+  color: var(--fg);
+  text-decoration: none;
+  transition: padding-left 260ms ease;
+}
+
+.exp-list__item:hover,
+.exp-list__item:focus-visible {
+  padding-left: 0.75rem;
+}
+
+/* The accent line draws in from the left over the row's own bottom border,
+   rather than the border simply switching colour. Transform-only, so it
+   animates on the compositor and never reflows the grid. */
+.exp-list__item::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  height: 1px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.exp-list__item:hover::after,
+.exp-list__item:focus-visible::after {
+  transform: scaleX(1);
+}
+
+.exp-list__company {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  font-size: clamp(1.5rem, 3.2vw, 2.375rem);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+  transition: color 200ms ease;
+}
+
+.exp-list__item:hover .exp-list__company,
+.exp-list__item:focus-visible .exp-list__company {
+  color: var(--accent);
+}
+
+/* Inline with the company name rather than in its own column, so the one row
+   that has it can't knock the grid out of alignment. */
+.exp-list__now {
+  padding: 0.15rem 0.45rem;
+  border: 1px solid color-mix(in oklab, var(--accent) 45%, transparent);
+  border-radius: 999px;
+  color: var(--accent);
+  font-size: 0.625rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.exp-list__summary {
+  max-width: 44ch;
+  color: var(--muted);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.exp-list__where {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  color: var(--muted);
+  font-size: 0.875rem;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/*
+ * Rows arrive with the scroll.
+ *
+ * Scroll-LINKED rather than a one-shot IntersectionObserver class flip: the
+ * progress is tied to the row's position in the viewport, so scrolling back up
+ * plays it in reverse and a fast flick doesn't leave rows caught mid-fade. It
+ * also matches how everything else here reads scroll (`--scroll-vh`) and needs
+ * no JS at all.
+ *
+ * Guarded by `@supports`, and the un-animated state is the FINAL state — a
+ * browser without view timelines just gets a static list, never invisible rows.
+ */
+@keyframes exp-row-in {
+  from {
+    opacity: 0;
+    transform: translateY(1.75rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .exp-list > li {
+      animation: exp-row-in linear both;
+      animation-timeline: view();
+      /*
+       * `cover`, not `entry`. `entry` ends the moment the row is fully inside
+       * the scrollport, which for a ~130px row in an 800px viewport is ~130px of
+       * scroll — the whole reveal played out in the strip along the bottom edge
+       * and was over before the row was anywhere you'd be looking. Against
+       * `cover` the range is measured over viewport + row instead, so 30% is
+       * ~275px: a row is about half faded as it crosses the bottom edge and
+       * settles once it's a third of the way up.
+       */
+      animation-range: cover 0% cover 30%;
+    }
+  }
+}
+
+/*
+ * The nav carries seven interactive things by this point. Rather than hide any
+ * of them behind a hamburger — which would bury the language switcher, the one
+ * control a Japanese or Spanish reader needs first — everything shrinks and the
+ * decorative parts (letter-spacing, the ⌘K badge) give up their space first.
+ */
+@media (max-width: 620px) {
+  .nav {
+    gap: 0.5rem;
+    padding: 0.9rem 1rem;
+  }
+
+  .nav__wordmark {
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+  }
+
+  .nav__links {
+    gap: 0.6rem;
+    font-size: 0.72rem;
+    letter-spacing: 0.02em;
+  }
+
+  .lang {
+    margin-left: 0.1rem;
+    padding-left: 0.5rem;
+  }
+
+  .lang__option {
+    padding: 0.2rem 0.25rem;
+    font-size: 0.68rem;
+    letter-spacing: 0;
+  }
+
+  /* Keyboardless devices already lose this via usePointerIsCoarse; this covers a
+     narrow desktop window, where the icon alone is still a clear affordance. */
+  .palette-button__keys {
+    display: none;
+  }
+
+  .palette-button {
+    padding: 0.3rem 0.4rem;
+  }
+}
+
+/*
+ * Three columns stop working well before they stop fitting.
+ *
+ * Raised from 700px once roles gained a `period`: "Tokyo, Japan · Mar 2021 – Jan
+ * 2025" is nowrap and ~260px, and the company column can claim up to 22rem, which
+ * between 700 and 900px left the role squeezed into ~73px — four lines of wrapped
+ * text next to two lines of everything else. Nothing overflowed, it just looked
+ * broken. Stacking earlier puts the role back on one line.
+ *
+ * 900px also matches the width at which `.panel` gives up its directional layout,
+ * so the whole page changes shape at one point rather than two.
+ */
+@media (max-width: 900px) {
+  .exp-list__item {
+    grid-template-columns: 1fr auto;
+  }
+
+  .exp-list__summary {
+    grid-column: 1 / -1;
+  }
+}
+
+/*
+ * Japanese typography.
+ *
+ * The display sizes carry tight negative tracking, which suits Latin capitals and
+ * actively damages CJK — the glyphs are already full-width and squeezing them
+ * reads as broken kerning. CJK also needs more leading than Latin at the same
+ * size. Scoped via `html[lang]`, which the provider keeps in sync.
+ */
+html[lang="ja"] .hero__title {
+  letter-spacing: 0;
+  line-height: 1.18;
+}
+
+html[lang="ja"] .detail__title,
+html[lang="ja"] .exp-list__company {
+  letter-spacing: 0;
+}
+
+/*
+ * Japanese breaks between any two characters, so a heading in a narrow column
+ * happily strands a single kana on its own line. `keep-all` treats a run of CJK
+ * as one unbreakable word; `balance` then evens out whatever still has to wrap.
+ */
+html[lang="ja"] .detail__title {
+  word-break: keep-all;
+  text-wrap: balance;
+}
+
+/* Same problem, less severe, in running text — `pretty` only pulls back the
+   orphan on the last line rather than forbidding breaks outright. */
+html[lang="ja"] .hero__subtitle,
+html[lang="ja"] .prose {
+  text-wrap: pretty;
+}
+
+html[lang="ja"] .prose,
+html[lang="ja"] .exp-list__summary,
+html[lang="ja"] .case__list,
+html[lang="ja"] .decision__line {
+  line-height: 1.85;
+}
+
+/* Uppercasing does nothing to kana and kanji, and the wide tracking that suits
+   Latin small caps just spaces them out oddly. */
+html[lang="ja"] .panel__heading,
+html[lang="ja"] .hint,
+html[lang="ja"] .palette__heading,
+html[lang="ja"] .contact__heading,
+html[lang="ja"] .field__label,
+html[lang="ja"] .contact__copy,
+html[lang="ja"] .skills__heading,
+html[lang="ja"] .skills__label,
+html[lang="ja"] .links__label,
+html[lang="ja"] .case__label,
+html[lang="ja"] .decision__tag,
+html[lang="ja"] .meta dt {
+  text-transform: none;
+  letter-spacing: 0.04em;
+}
+
+/* ------------------------------------------------------------ Detail pages */
+
+/* Narrow column, left-aligned: the scene offsets the hero object to the right
+   on these routes (see sceneConfig.ts), so this is the negative space it
+   moves into. */
+.detail {
+  position: relative;
+  max-width: 46ch;
+  min-height: 100svh;
+  padding: calc(var(--gutter) * 3.5) var(--gutter) calc(var(--gutter) * 2);
+}
+
+.detail::before {
+  content: "";
+  position: absolute;
+  inset: 0 -6vw 0 0;
+  z-index: -1;
+  background: linear-gradient(
+    100deg,
+    color-mix(in oklab, var(--bg) 92%, transparent) 0%,
+    color-mix(in oklab, var(--bg) 74%, transparent) 55%,
+    transparent 100%
+  );
+  pointer-events: none;
+}
+
+.detail__back {
+  display: inline-block;
+  margin-bottom: 3rem;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  letter-spacing: 0.06em;
+  text-decoration: none;
+  transition: color 180ms ease;
+}
+
+.detail__back:hover,
+.detail__back:focus-visible {
+  color: var(--fg);
+}
+
+.detail__title {
+  margin: 0 0 2rem;
+  font-size: clamp(2.25rem, 7vw, 4rem);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2rem;
+  margin: 0 0 3rem;
+  padding: 1.25rem 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.meta dt {
+  margin-bottom: 0.375rem;
+  color: var(--muted);
+  font-size: 0.6875rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.meta dd {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.prose {
+  margin: 0 0 1.5rem;
+  color: #c9c9d4;
+  font-size: 1rem;
+  line-height: 1.65;
+}
+
+/* ----------------------------------------------------------------- Skills */
+
+.skills {
+  margin-top: 3.5rem;
+  padding-top: 2.5rem;
+  border-top: 1px solid var(--line);
+}
+
+.skills__heading {
+  margin: 0 0 2rem;
+  color: var(--muted);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.skills__list {
+  margin: 0;
+}
+
+.skills__group {
+  /*
+   * Each group is a flex row of wrapping chips with its label above. The label is
+   * a `dt` and every technology a `dd`, so the grouping is real markup rather than
+   * a visual accident — a screen reader announces "Front-end" and then its items,
+   * which a comma-joined paragraph could not convey.
+   */
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 1.75rem;
+}
+
+.skills__group:last-child {
+  margin-bottom: 0;
+}
+
+.skills__label {
+  /* Full-width so the chips start on the line beneath it rather than beside it. */
+  flex: 0 0 100%;
+  margin-bottom: 0.35rem;
+  color: var(--muted);
+  font-size: 0.6875rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/*
+ * Outlined, not filled. Forty solid chips at this size read as a tag cloud and
+ * pull more attention than the paragraphs above them, which are the part actually
+ * worth reading. A hairline gives each item a boundary without any weight.
+ */
+.skills__item {
+  margin: 0;
+  padding: 0.28rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: #c9c9d4;
+  font-size: 0.8125rem;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+/* ------------------------------------------------------------- Live links */
+
+/*
+ * Outbound links to the real thing. Rows rather than inline text: this is the
+ * highest-value content on a work page, and an inline link in a paragraph is the
+ * easiest thing on a page to miss.
+ */
+.links {
+  margin: 0 0 3rem;
+}
+
+.links__label {
+  margin: 0 0 0.75rem;
+  color: var(--muted);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.links__item {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  padding: 0.7rem 0.85rem;
+  margin-bottom: 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--fg);
+  text-decoration: none;
+  transition: border-color 180ms ease, background-color 180ms ease;
+}
+
+.links__item:hover,
+.links__item:focus-visible {
+  border-color: var(--accent);
+  background: color-mix(in oklab, var(--accent) 7%, transparent);
+}
+
+.links__name {
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+.links__host {
+  color: var(--muted);
+  font-size: 0.8125rem;
+  /* The host can be long and the label matters more, so this is what truncates. */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Pushed to the right edge so every row's arrow lines up regardless of label
+   length — a ragged column of arrows reads as a rendering mistake. */
+.links__arrow {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  transition: color 180ms ease, transform 180ms ease;
+}
+
+.links__item:hover .links__arrow,
+.links__item:focus-visible .links__arrow {
+  color: var(--accent);
+  transform: translate(1px, -1px);
+}
+
+/*
+ * For text that must reach a screen reader and not the screen.
+ *
+ * Not `display: none` and not `visibility: hidden` — both remove the element from
+ * the accessibility tree as well, which is the opposite of the point.
+ */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* --------------------------------------------------------------- Case study */
+
+/*
+ * The long form on a detail page. Deliberately plainer than the rest of the site:
+ * by the time someone is reading this they have already been sold by the 3D, and
+ * what they want now is to find the reasoning quickly. So it's a labelled
+ * document, not a designed one — the only ornament is the accent bar marking
+ * where a decision starts.
+ */
+.case {
+  margin-top: 3.5rem;
+  padding-top: 2.5rem;
+  border-top: 1px solid var(--line);
+}
+
+.case__block {
+  margin-bottom: 2.75rem;
+}
+
+.case__block:last-child {
+  margin-bottom: 0;
+}
+
+/* Matches `.panel__heading` and the `.meta dt` labels rather than looking like a
+   heading in its own right — these are field names, not sections of an essay. */
+.case__label {
+  margin: 0 0 0.9rem;
+  color: var(--muted);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.case__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: #c9c9d4;
+  font-size: 1rem;
+  line-height: 1.65;
+}
+
+.case__list li {
+  position: relative;
+  padding-left: 1.1rem;
+  margin-bottom: 0.6rem;
+}
+
+/* A dash rather than a disc: constraints are usually clauses, and a bulleted
+   list of clauses reads as a slide. */
+.case__list li::before {
+  content: "";
+  position: absolute;
+  top: 0.8em;
+  left: 0;
+  width: 0.5rem;
+  height: 1px;
+  background: var(--muted);
+}
+
+.case__list li:last-child {
+  margin-bottom: 0;
+}
+
+/*
+ * One decision: what was chosen, and directly beneath it what wasn't.
+ *
+ * Stacked rather than side by side. Two columns implied the alternative had equal
+ * weight and, at this page's 46ch measure, gave both of them about twenty
+ * characters a line.
+ */
+.decision {
+  padding: 0.1rem 0 0.1rem 1.1rem;
+  border-left: 2px solid var(--accent);
+  margin-bottom: 1.75rem;
+}
+
+.decision:last-child {
+  margin-bottom: 0;
+}
+
+.decision__line {
+  margin: 0 0 0.7rem;
+  color: #c9c9d4;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.decision__line:last-child {
+  margin-bottom: 0;
+}
+
+/* The discarded option is dimmer, but NOT struck through or hidden behind a
+   disclosure — it is the sentence that carries the reasoning, and burying it
+   defeats the point of writing it down. */
+.decision__line--rejected {
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+.decision__tag {
+  margin-right: 0.5rem;
+  color: var(--muted);
+  font-size: 0.6875rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.decision__line--rejected .decision__tag {
+  color: color-mix(in oklab, var(--muted) 75%, var(--bg));
+}
+
+/* Numbers are the point of this paragraph, so give them consistent widths. */
+.prose--outcome {
+  font-variant-numeric: tabular-nums;
+}
+
+.link {
+  color: var(--accent);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: border-color 180ms ease;
+}
+
+.link:hover,
+.link:focus-visible {
+  border-color: currentColor;
+}
+
+/* ------------------------------------------------------------ Loading */
+
+.loader {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-content: center;
+  gap: 1rem;
+  background: var(--bg);
+  transition: opacity 600ms ease;
+}
+
+.loader[data-done="true"] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.loader__bar {
+  width: min(240px, 50vw);
+  height: 2px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.loader__fill {
+  height: 100%;
+  background: var(--fg);
+  transform-origin: left;
+  transition: transform 200ms ease-out;
+}
+
+.loader__label {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.75rem;
+  letter-spacing: 0.16em;
+  text-align: center;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+}
+
+/*
+ * Stand-in for the canvas when WebGL isn't available. Same still frame as the
+ * social card, positioned to match roughly where the desk sits in the live
+ * scene, so the text columns still land on the dark side of the frame.
+ */
+.scene--poster {
+  background-image: url("/og.jpg");
+  background-position: center right;
+  background-repeat: no-repeat;
+  background-size: cover;
+}
+
+/* ---------------------------------------------------------- Contact page */
+
+.contact__reply {
+  margin-top: -0.6rem;
+  color: var(--muted);
+}
+
+/* The address, given the weight it deserves: it's the part that always works. */
+.contact__direct {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 2rem 0 0.9rem;
+}
+
+.contact__email {
+  color: var(--fg);
+  font-size: clamp(1.05rem, 2.4vw, 1.35rem);
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  border-bottom: 1px solid color-mix(in oklab, var(--accent) 45%, transparent);
+  padding-bottom: 0.1rem;
+  transition: color 180ms ease, border-color 180ms ease;
+}
+
+.contact__email:hover,
+.contact__email:focus-visible {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.contact__copy {
+  padding: 0.3rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color 180ms ease, border-color 180ms ease;
+}
+
+.contact__copy:hover,
+.contact__copy:focus-visible {
+  border-color: color-mix(in oklab, var(--accent) 45%, var(--line));
+  color: var(--fg);
+}
+
+.contact__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.1rem;
+  margin: 0 0 2.6rem;
+  font-size: 0.85rem;
+}
+
+.contact__where {
+  color: var(--muted);
+}
+
+.contact__heading {
+  margin: 0 0 1.2rem;
+  color: var(--muted);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+/* ------------------------------------------------------------------- Form */
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  max-width: 26rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin: 0;
+}
+
+.field__label {
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.field__input {
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: color-mix(in oklab, var(--bg) 55%, transparent);
+  color: var(--fg);
+  font: inherit;
+  font-size: 0.92rem;
+  resize: vertical;
+  transition: border-color 180ms ease;
+}
+
+.field__input:focus-visible {
+  outline: none;
+  border-color: color-mix(in oklab, var(--accent) 60%, var(--line));
+}
+
+/* Error state carries a colour AND a message. Colour alone fails for anyone who
+   can't distinguish it, which is why the text is never optional. */
+.field__input[aria-invalid="true"] {
+  border-color: #d4737d;
+}
+
+.field__error {
+  color: #d4737d;
+  font-size: 0.78rem;
+}
+
+.form__submit {
+  align-self: flex-start;
+  margin-top: 0.3rem;
+  padding: 0.6rem 1.4rem;
+  border: 1px solid color-mix(in oklab, var(--accent) 40%, var(--line));
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--accent) 14%, transparent);
+  color: var(--accent);
+  font: inherit;
+  font-size: 0.85rem;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: background-color 180ms ease;
+}
+
+.form__submit:hover,
+.form__submit:focus-visible {
+  background: color-mix(in oklab, var(--accent) 24%, transparent);
+}
+
+.form__submit[aria-busy="true"] {
+  cursor: progress;
+}
+
+.form__status:empty {
+  display: none;
+}
+
+.form__status {
+  margin: 0;
+  color: #d4737d;
+  font-size: 0.85rem;
+}
+
+.form__done {
+  max-width: 26rem;
+  color: var(--fg);
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+/*
+ * Honeypot. Off-canvas rather than `display: none`, because some bots skip fields
+ * that are display-none while still filling ones they can find in the DOM.
+ */
+.form__honeypot {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ------------------------------------------------------- Command palette */
+
+/*
+ * Nav trigger. Present on touch too — the palette is the only way to reach the
+ * scene tour without a keyboard — but the ⌘K badge is not, since there's no key
+ * to press. See usePointerIsCoarse in PaletteButton.
+ */
+.palette-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-left: 0.2rem;
+  padding: 0.28rem 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: color-mix(in oklab, var(--bg) 55%, transparent);
+  color: var(--muted);
+  font: inherit;
+  cursor: pointer;
+  transition: color 180ms ease, border-color 180ms ease;
+}
+
+.palette-button:hover,
+.palette-button:focus-visible {
+  border-color: color-mix(in oklab, var(--accent) 45%, var(--line));
+  color: var(--fg);
+}
+
+.palette-button__glyph {
+  width: 0.85em;
+  height: 0.85em;
+}
+
+.palette-button__keys {
+  font: inherit;
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+}
+
+.palette-layer {
+  position: fixed;
+  inset: 0;
+  /* Above the nav (10) — it is a modal layer over the entire page. */
+  z-index: 100;
+  display: grid;
+  /* Not centred: a dialog anchored near the top doesn't jump as the list grows
+     and shrinks under the caret. */
+  align-content: start;
+  justify-items: center;
+  padding: clamp(3rem, 12vh, 8rem) 1rem 1rem;
+}
+
+.palette__backdrop {
+  position: fixed;
+  inset: 0;
+  background: color-mix(in oklab, #05050a 62%, transparent);
+}
+
+.palette {
+  position: relative;
+  width: min(34rem, 100%);
+  max-height: min(28rem, 70vh);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid color-mix(in oklab, var(--accent) 12%, var(--line));
+  border-radius: 12px;
+  /* Near-opaque rather than translucent: the 3D behind it is high-contrast and
+     busy, and a glassy panel makes the command labels unreadable over the
+     monitor's bright areas. */
+  background: color-mix(in oklab, #0d0d13 96%, transparent);
+  box-shadow:
+    0 24px 70px -20px #000,
+    0 0 0 1px color-mix(in oklab, var(--accent) 6%, transparent);
+}
+
+.palette__input {
+  flex: none;
+  padding: 0.95rem 1.1rem;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: none;
+  color: var(--fg);
+  font: inherit;
+  font-size: 1rem;
+}
+
+.palette__input::placeholder {
+  color: var(--muted);
+}
+
+.palette__input:focus {
+  outline: none;
+}
+
+.palette__list {
+  flex: 1;
+  overflow-y: auto;
+  /* Stops a flick at the end of the list from scrolling the page behind. */
+  overscroll-behavior: contain;
+  padding: 0.4rem;
+}
+
+.palette__group + .palette__group {
+  margin-top: 0.3rem;
+}
+
+.palette__heading {
+  margin: 0.5rem 0 0.25rem;
+  padding: 0 0.65rem;
+  color: var(--muted);
+  font-size: 0.66rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.palette__option {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  padding: 0.5rem 0.65rem;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+/* Driven by the selection state, NOT :hover — the highlighted row has to be the
+   one Enter will run, and a mouse resting somewhere else must not contradict
+   what the keyboard is pointing at. */
+.palette__option[data-active="true"] {
+  background: color-mix(in oklab, var(--accent) 13%, transparent);
+}
+
+.palette__option[data-active="true"] .palette__label {
+  color: var(--accent);
+}
+
+.palette__label {
+  color: var(--fg);
+  font-size: 0.9rem;
+}
+
+.palette__detail {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 0.76rem;
+  white-space: nowrap;
+}
+
+.palette__empty {
+  margin: 0;
+  padding: 1.4rem 0.65rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+.palette__footer {
+  flex: none;
+  display: flex;
+  gap: 1.1rem;
+  padding: 0.55rem 1.1rem;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.7rem;
+}
+
+.palette__footer kbd {
+  display: inline-block;
+  min-width: 1.25em;
+  margin-right: 0.15em;
+  padding: 0.05em 0.3em;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: color-mix(in oklab, var(--fg) 6%, transparent);
+  color: var(--fg);
+  font: inherit;
+  text-align: center;
+}
+
+/* --------------------------------------------------------- Scene focus mode */
+
+/*
+ * Focusing a point of interest hides the page text. Not decoration: the content
+ * columns sit over the middle of the viewport, and the bookshelf, the neon sign
+ * and the wall shelves are all behind them. Fading rather than unmounting keeps
+ * scroll position and the DOM intact for the trip back.
+ */
+html[data-scene-focus] .content {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.content {
+  transition: opacity 420ms ease;
+}
+
+/*
+ * The scrim STAYS during a focused shot.
+ *
+ * It was faded out with the rest of the chrome at first, which looked cleaner
+ * and made the nav unreadable: several of the points of interest are bright —
+ * the monitor, the neon sign, the RGB case — and light grey links on a lit
+ * screen have no contrast at all. A gradient across the top 120px is a cheap
+ * price for links that can still be read.
+ */
+html[data-scene-focus] .nav-scrim {
+  opacity: 1;
+}
+
+.focus-chip {
+  position: fixed;
+  left: 50%;
+  bottom: clamp(1.25rem, 5vh, 2.5rem);
+  transform: translateX(-50%);
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.5rem 0.5rem 0.5rem 0.95rem;
+  border: 1px solid color-mix(in oklab, var(--accent) 20%, var(--line));
+  border-radius: 999px;
+  background: color-mix(in oklab, #0d0d13 88%, transparent);
+  box-shadow: 0 14px 40px -16px #000;
+}
+
+.focus-chip__label {
+  color: var(--fg);
+  font-size: 0.82rem;
+  letter-spacing: 0.01em;
+}
+
+.focus-chip__exit {
+  padding: 0.3rem 0.7rem;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--accent) 14%, transparent);
+  color: var(--accent);
+  font: inherit;
+  font-size: 0.72rem;
+  cursor: pointer;
+}
+
+.focus-chip__exit:hover,
+.focus-chip__exit:focus-visible {
+  background: color-mix(in oklab, var(--accent) 24%, transparent);
+}
+
+/* ------------------------------------------------------------ Preferences */
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,129 @@
+import { useRef } from "react";
+import { useFrame } from "@react-three/fiber";
+import { Color, type PointLight } from "three";
+import { DESK, ROOM, SCREEN } from "./dimensions";
+import { AppPhone } from "./AppPhone";
+import { Bookshelf } from "./Bookshelf";
+import { Deskmat } from "./Deskmat";
+import { GamingPC } from "./GamingPC";
+import { KeyboardShelf } from "./KeyboardShelf";
+import { Snowboards } from "./Snowboards";
+import { Chair } from "./Chair";
+import { ComplianceBadge } from "./ComplianceBadge";
+import { DevBoard } from "./DevBoard";
+import { Desk } from "./Desk";
+import { Developer } from "./Developer";
+import { Headphones } from "./Headphones";
+import { Keyboard } from "./Keyboard";
+import { Macbook } from "./Macbook";
+import { Monitor } from "./Monitor";
+import { NeonSign } from "./NeonSign";
+import { MonitorArm } from "./MonitorArm";
+import { Mouse } from "./Mouse";
+import { Notebook } from "./Notebook";
+import { Phone } from "./Phone";
+import { ToyCars } from "./ToyCars";
+import { Peripherals } from "./Peripherals";
+import { ScreenBar } from "./ScreenBar";
+import { Speakers } from "./Speakers";
+
+type WorkspaceProps = {
+  accent: string;
+  /** Text for the wall's neon sign — the current route's company. */
+  label: string;
+  /** Current company route, or null. Drives the route-specific props below. */
+  slug: string | null;
+};
+
+/**
+ * The whole diorama. Origin is the centre of the desk surface, so the floor
+ * sits at -DESK.height and everything else is placed in real metres.
+ */
+export function Workspace({ accent, label, slug }: WorkspaceProps) {
+  const spill = useRef<PointLight>(null);
+  const tint = useRef(new Color(accent));
+  const wanted = useRef(new Color());
+
+  useFrame((state, delta) => {
+    if (!spill.current) return;
+
+    // The screen's light on the room. Flickering it very slightly sells it as
+    // a live display rather than a lamp with a picture taped to it.
+    const t = state.clock.elapsedTime;
+    spill.current.intensity = 2.8 + Math.sin(t * 3.1) * 0.05 + Math.sin(t * 7.7) * 0.03;
+
+    wanted.current.set(accent);
+    tint.current.lerp(wanted.current, 1 - Math.exp(-3 * delta));
+    // Mostly neutral white with a wash of the route's accent.
+    spill.current.color.set("#cfe6ff").lerp(tint.current, 0.35);
+  });
+
+  return (
+    <group>
+      <Bookshelf />
+      <KeyboardShelf />
+      <Snowboards />
+      <NeonSign label={label} accent={accent} />
+      <Desk />
+      <Deskmat />
+      <GamingPC />
+      <Monitor accent={accent} />
+      <MonitorArm />
+      <ScreenBar />
+      <Keyboard />
+      <Mouse />
+      <Speakers />
+      <Headphones />
+      <Notebook />
+      <Macbook />
+      <Peripherals />
+      <Chair />
+      <Developer />
+
+      {/* Route-specific set dressing. Mounted and unmounted with the route, which
+          is cheap here: both are a handful of boxes and one canvas texture each,
+          and neither is on the critical path for the other routes. */}
+      {slug === "rakuten" && (
+        <>
+          <Phone accent={accent} />
+          <ComplianceBadge accent={accent} />
+        </>
+      )}
+
+      {slug === "woven-by-toyota" && (
+        <>
+          <ToyCars />
+          <DevBoard />
+        </>
+      )}
+
+      {slug === "thecoo" && <AppPhone accent={accent} />}
+
+      {/* Screen spill: the key light for the person and keyboard. */}
+      <pointLight
+        ref={spill}
+        position={[0, SCREEN.centreY, SCREEN.z + 0.35]}
+        distance={3}
+        decay={1.7}
+      />
+
+      {/* Back wall — gives the bookshelf something to stand against, and stops
+          the upper half of the wide shot being a pure black void. Very dark, so
+          it only shows where light actually reaches it. */}
+      <mesh position={[0, -DESK.height + ROOM.wallHeight / 2, ROOM.wallZ]} receiveShadow>
+        <planeGeometry args={[ROOM.wallWidth, ROOM.wallHeight]} />
+        <meshStandardMaterial color="#0e0e12" roughness={0.95} />
+      </mesh>
+
+      {/* Floor */}
+      <mesh
+        position={[0, -DESK.height, 0]}
+        rotation={[-Math.PI / 2, 0, 0]}
+        receiveShadow
+      >
+        <planeGeometry args={[24, 24]} />
+        <meshStandardMaterial color="#0a0a0d" roughness={0.95} />
+      </mesh>
+    </group>
+  );
+}
