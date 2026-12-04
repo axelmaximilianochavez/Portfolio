@@ -30,10 +30,7 @@ export type Position = {
   /** Paragraphs for the detail page. */
   body: Localized[];
 
-  /**
-   * Unset until you supply real data. All three render automatically once
-   * filled in, so it's a data edit with no component changes.
-   */
+  /** Optional. Each one shows on the page only when it is set. */
   title?: string;
   period?: string;
   stack?: string[];
@@ -97,23 +94,13 @@ export type CaseStudy = {
 };
 
 /**
- * Real content, all six roles. No placeholder text remains below.
+ * All six roles. A fact that is not known is left out, not guessed, so some
+ * roles have no `period` or `decisions`.
  *
- * Every claim here came from Axel directly. Where a fact was missing it was left
- * out rather than filled in plausibly — which is why some roles carry no
- * `period`, why `decisions` is absent on two of them, and why several outcomes are
- * qualitative. That asymmetry is the honest kind: an interviewer can push on
- * anything on these pages and get an answer.
- *
- * Two conventions worth keeping when editing:
- *
- * 1. `summary` is where a role reaches search. The home list prefers `title` over
- *    it, so these strings appear nowhere on the site itself — they are the
- *    description in Google results and Slack unfurls (see data/pageMeta.ts). Keep
- *    them near 160 characters and make them say what the work WAS.
- * 2. `stack` holds technologies, not process. Confluence, Figma, InVision, Jira and
- *    "Agile" belong in the case study's prose, where they carry context; a chip row
- *    is scanned for capability and process tools dilute it.
+ * When editing:
+ * 1. `summary` is only used in search results and link previews
+ *    (see data/pageMeta.ts). Keep it near 160 characters.
+ * 2. `stack` lists technologies only. Tools like Jira or Figma go in the text.
  */
 export const experience: Position[] = [
   {
@@ -124,12 +111,7 @@ export const experience: Position[] = [
     country: { en: "Japan", es: "Japón", ja: "日本" },
     current: true,
     accent: "#6ee7ff",
-    /*
-     * No `period`. The role is eight months old, which puts the start date in either
-     * December 2025 or January 2026 depending on the week, and a CV is the wrong place
-     * to be approximately right about a date. The `current: true` badge already tells
-     * a reader what they need; add the exact month and this fills in automatically.
-     */
+    /* No `period` until the exact start month is added. The "current" badge shows instead. */
     stack: [
       "TypeScript",
       "React",
@@ -205,15 +187,9 @@ export const experience: Position[] = [
       ],
     },
     /*
-     * Fanicon is labelled as the company's product rather than "my work", because
-     * the projects above (the upgrade, the observability, the build migration) are
-     * described as platform work and Axel has not said which of them land on
-     * Fanicon specifically. The label is true either way; tighten it once he
-     * confirms.
-     *
-     * Worth knowing: the 3D scene already models Fanicon on the phone on the desk
-     * (see the `poi.fanicon` label and public/fanicon-icon.png), so this link is the
-     * first time that detail is backed by something clickable.
+     * Fanicon is linked as the company's product, not as "my work": the projects
+     * above are platform work. The phone in the 3D scene shows the same app
+     * (`poi.fanicon`, public/fanicon-icon.png).
      */
     links: [
       {
@@ -602,11 +578,7 @@ export const experience: Position[] = [
           en: "No team at the start, so the requirements had to be defined precisely enough to hire against them before any code existed.",
         },
       ],
-      /*
-       * `decisions` is deliberately absent, not forgotten. See the note on the type:
-       * an invented rejected alternative is worse than none, and the real ones — why
-       * Angular and Laravel won, what else was on the table — are not mine to guess.
-       */
+      /* No `decisions` here on purpose: only real alternatives go in, never guessed ones. */
       outcome: [
         {
           en: "In production, and still the tool SEABC's administrators, teachers and students use for the programme. Both the association and the running platform are linked above.",
