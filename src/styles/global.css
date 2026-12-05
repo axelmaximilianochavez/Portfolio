@@ -1571,6 +1571,12 @@ html[data-scene-focus] .content {
   pointer-events: none;
 }
 
+/* Some children turn clicks back on (headline words, panels). Hidden text
+   must not catch clicks meant for the scene, like the arcade buttons. */
+html[data-scene-focus] .content * {
+  pointer-events: none;
+}
+
 .content {
   transition: opacity 420ms ease;
 }

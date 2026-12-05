@@ -17,6 +17,7 @@ const HOME = [
   "spin",
   "notebook",
   "terminal",
+  "gaming",
 ] as const;
 
 /** Hidden on job and project pages. Same ids as the scene's points of interest. */

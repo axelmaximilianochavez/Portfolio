@@ -5,6 +5,7 @@ import { findEgg } from "../../lib/eggs";
 import { isReducedMotion, lite } from "../quality";
 import { DESK, PC } from "./dimensions";
 import { enterHover, leaveHover, resetHover } from "./hoverCursor";
+import { isGaming } from "./gaming";
 import { darkBoost } from "./lights";
 
 const CASE = "#12141a";
@@ -44,7 +45,7 @@ export function GamingPC() {
 
   useFrame((state, delta) => {
     const t = state.clock.elapsedTime;
-    const name = MODES[mode.current];
+    const name = isGaming() ? "party" : MODES[mode.current];
     const boost = darkBoost(0.9);
 
     const hueAt = (i: number) =>

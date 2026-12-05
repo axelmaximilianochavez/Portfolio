@@ -1,3 +1,5 @@
+import { seededRandom } from "../../lib/random";
+
 /**
  * Holocron Archive's view, for the right pane of the monitor on that
  * project's page: the app's starfield, a spiral galaxy, and a small ship
@@ -7,16 +9,7 @@
 const UI = "ui-sans-serif, system-ui, sans-serif";
 const MONO = "ui-monospace, monospace";
 
-/** Seeded random, so the stars are the same every frame. */
-function random(seed: number) {
-  let s = seed;
-  return () => {
-    s = (s * 16807) % 2147483647;
-    return (s - 1) / 2147483646;
-  };
-}
-
-const rand = random(42);
+const rand = seededRandom(42);
 
 /** Background stars: position 0..1, size, twinkle phase. */
 const STARS = Array.from({ length: 140 }, () => ({

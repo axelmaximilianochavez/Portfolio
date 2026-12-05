@@ -1,10 +1,13 @@
-import { useEffect, useMemo } from "react";
-import { Color } from "three";
+import { useEffect, useMemo, useRef } from "react";
+import { useFrame } from "@react-three/fiber";
+import { Color, type MeshBasicMaterial } from "three";
 import { findEgg } from "../../lib/eggs";
 import { clearFocus, focusPoi } from "../cameraFocus";
 import { SCREEN } from "./dimensions";
+import { hoverGamingScreen, isArcadeOn, isGaming, pointerGamingScreen, pressGamingScreen } from "./gaming";
 import { enterHover, leaveHover, resetHover } from "./hoverCursor";
 import { closeTerminal, getTerminal, openTerminal } from "./terminal";
+import { useArcadeTexture } from "./useArcadeTexture";
 import { useScreenTexture, type ScreenVariant } from "./useScreenTexture";
 
 type MonitorProps = {
@@ -21,6 +24,15 @@ type MonitorProps = {
 
 export function Monitor({ accent, glow = 2.15, variant = "web" }: MonitorProps) {
   const screen = useScreenTexture(accent, variant);
+  const arcade = useArcadeTexture();
+  const glass = useRef<MeshBasicMaterial>(null);
+
+  // The arcade has its own small texture; swap it in while it is on.
+  useFrame(() => {
+    const material = glass.current;
+    const map = isArcadeOn() ? arcade : screen;
+    if (material && material.map !== map) material.map = map;
+  });
 
   const panelW = SCREEN.width + SCREEN.bezel * 2;
   const panelH = SCREEN.height + SCREEN.bezel * 2;
@@ -56,6 +68,11 @@ export function Monitor({ accent, glow = 2.15, variant = "web" }: MonitorProps) 
         position={[0, 0, 0.0155]}
         onClick={(event) => {
           event.stopPropagation();
+          // In gaming mode the screen is the game: start, menu buttons, games.
+          if (isGaming()) {
+            pressGamingScreen(event.uv?.x, event.uv?.y);
+            return;
+          }
           if (getTerminal().open) {
             closeTerminal();
             clearFocus();
@@ -69,10 +86,19 @@ export function Monitor({ accent, glow = 2.15, variant = "web" }: MonitorProps) 
           event.stopPropagation();
           enterHover();
         }}
+        onPointerMove={(event) => {
+          if (isGaming() && event.uv) hoverGamingScreen(event.uv.x, event.uv.y);
+        }}
+        onPointerDown={(event) => {
+          if (isGaming() && event.uv) pointerGamingScreen(event.uv.x, event.uv.y, true);
+        }}
+        onPointerUp={(event) => {
+          if (isGaming() && event.uv) pointerGamingScreen(event.uv.x, event.uv.y, false);
+        }}
         onPointerOut={() => leaveHover()}
       >
         <planeGeometry args={[SCREEN.width, SCREEN.height]} />
-        <meshBasicMaterial map={screen} color={tint} />
+        <meshBasicMaterial ref={glass} map={screen} color={tint} />
       </mesh>
 
     </group>

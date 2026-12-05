@@ -21,6 +21,11 @@ export function bumpNeon(): void {
   for (const listener of listeners) listener();
 }
 
+/** Flicker without changing colour. */
+export function flickerNeon(): void {
+  neon.flickerAt = performance.now() / 1000;
+}
+
 /** Extra colours after the route's own accent. */
 export const NEON_COLORS = ["#ff5fa2", "#ffb347", "#7cff6b", "#b388ff", "#ff4d4d"];
 

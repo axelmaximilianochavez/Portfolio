@@ -8,6 +8,7 @@ import { enterHover, leaveHover } from "./hoverCursor";
 import { isReducedMotion } from "../quality";
 import { findEgg } from "../../lib/eggs";
 import { spinState } from "./chairSpin";
+import { aside } from "./gaming";
 import { typing } from "./typingSound";
 
 // Lifted off pure black on purpose: at these light levels a #15-value cloth
@@ -224,8 +225,8 @@ function Hand({ side, gestures = false }: { side: 1 | -1; gestures?: boolean }) 
 
     // Typing fades out as the hand lifts. A hand tapping keys in mid-air is the
     // most obviously wrong thing this could do.
-    // No typing while rolled back from the desk for a chair spin.
-    const typingWeight = envelope * (1 - pose) * (1 - spinState().back);
+    // No typing while rolled back from the desk (chair spin, gaming mode).
+    const typingWeight = envelope * (1 - pose) * (1 - spinState().back) * (1 - aside.level);
 
     if (palm.current) {
       palm.current.position.y =

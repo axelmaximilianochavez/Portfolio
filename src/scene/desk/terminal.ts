@@ -3,6 +3,7 @@ import { SOURCE_URL, profiles } from "../../data/links";
 import { projects } from "../../data/projects";
 import { skills } from "../../data/skills";
 import { HOME_EGGS } from "../../lib/eggs";
+import { enterGaming } from "./gaming";
 import { cheer } from "./gesture";
 import { toggleLights } from "./lights";
 import { toggleLofi } from "./lofi";
@@ -196,6 +197,13 @@ const COMMANDS: Record<string, Command> = {
     run: () => {
       bumpNeon();
       return [out("bzzt.")];
+    },
+  },
+  game: {
+    help: "enter gaming mode",
+    run: () => {
+      enterGaming();
+      return [accent("entering gaming mode...")];
     },
   },
   clear: { help: "clear the screen", run: () => "clear" },

@@ -15,6 +15,8 @@ import { KeyboardShelf } from "./KeyboardShelf";
 import { Snowboards } from "./Snowboards";
 import { ComplianceBadge } from "./ComplianceBadge";
 import { DevBoard } from "./DevBoard";
+import { DeskGamepad } from "./DeskGamepad";
+import { gamingHue, isGaming } from "./gaming";
 import { Desk } from "./Desk";
 import { Headphones } from "./Headphones";
 import { Keyboard } from "./Keyboard";
@@ -68,6 +70,8 @@ export function Workspace({ accent, label, slug }: WorkspaceProps) {
     tint.current.lerp(wanted.current, 1 - Math.exp(-3 * delta));
     // Mostly neutral white with a wash of the route's accent.
     spill.current.color.set("#cfe6ff").lerp(tint.current, 0.35);
+    // In gaming mode the screen's light cycles with the RGB.
+    if (isGaming()) spill.current.color.setHSL(gamingHue(), 0.55, 0.62);
   });
 
   return (
@@ -90,6 +94,9 @@ export function Workspace({ accent, label, slug }: WorkspaceProps) {
       <Macbook />
       <Peripherals />
       <Seat />
+
+      {/* Home only: other routes put their own props in that spot. */}
+      {slug === null && <DeskGamepad />}
 
       {/* Route-specific set dressing. Mounted and unmounted with the route, which
           is cheap here: both are a handful of boxes and one canvas texture each,

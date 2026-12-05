@@ -83,6 +83,8 @@ export type Poi = {
 export type PoiId =
   | "screen"
   | "terminal"
+  | "gaming"
+  | "gamingFull"
   | "keyboard"
   | "sign"
   | "shelf"
@@ -139,6 +141,32 @@ export const POIS: Poi[] = [
     SCREEN.width * 0.6,
     SCREEN.height + 0.03,
     1.22,
+    0,
+    true,
+  ),
+
+  // Gaming mode: the whole screen, straight on, like sitting in the chair.
+  // The developer rolls aside first (see Seat), so nothing blocks it. Hidden;
+  // the gamepad on the desk opens it.
+  poi(
+    "gaming",
+    [0, SCREEN.centreY, SCREEN.z],
+    [0, 0, 1],
+    SCREEN.width + 0.05,
+    SCREEN.height + 0.05,
+    1.18,
+    0,
+    true,
+  ),
+  // After Enter: the same line of sight, close enough that the monitor fills
+  // almost the whole view. Only a little of the room shows around it.
+  poi(
+    "gamingFull",
+    [0, SCREEN.centreY, SCREEN.z],
+    [0, 0, 1],
+    SCREEN.width + SCREEN.bezel * 2,
+    SCREEN.height + SCREEN.bezel * 2,
+    1.02,
     0,
     true,
   ),

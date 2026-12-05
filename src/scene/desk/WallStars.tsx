@@ -9,15 +9,7 @@ import {
 } from "three";
 import { DESK, ROOM } from "./dimensions";
 import { lite, useReducedMotion } from "../quality";
-
-/** Small seeded random, so the stars are in the same place every visit. */
-function random(seed: number) {
-  let s = seed;
-  return () => {
-    s = (s * 16807) % 2147483647;
-    return (s - 1) / 2147483646;
-  };
-}
+import { seededRandom } from "../../lib/random";
 
 /** Soft round dot, so points are not drawn as squares. */
 function dotTexture() {
@@ -36,7 +28,7 @@ function dotTexture() {
 
 /** One layer of stars. Two layers twinkle out of step. */
 function makeLayer(count: number, seed: number) {
-  const rand = random(seed);
+  const rand = seededRandom(seed);
   const positions: number[] = [];
   const colors: number[] = [];
   for (let i = 0; i < count; i++) {

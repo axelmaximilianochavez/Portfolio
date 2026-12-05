@@ -3,6 +3,8 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { CanvasTexture, SRGBColorSpace } from "three";
 import { isReducedMotion, lite } from "../quality";
 import { drawGame } from "./gameView";
+import { gamingLaunchTime, gamingTime, getGamingVersion, isArcadeOn, isGaming } from "./gaming";
+import { drawGaming } from "./gamingView";
 import { drawSpace } from "./spaceView";
 import { drawTravel } from "./travelView";
 import { PROMPT, getTerminal, type Tone } from "./terminal";
@@ -569,6 +571,8 @@ function drawDashboard(
 
 /** Redraws per second. 60 would waste CPU on 2D canvas work nothing can see. */
 const FPS = lite ? 9 : 18;
+/** Gaming mode moves fast and fills the view, so it gets more. */
+const GAMING_FPS = lite ? 15 : 30;
 
 /**
  * Canvas size vs. the W×H layout. On phones the screen is small on the page,
@@ -618,6 +622,8 @@ export function useScreenTexture(accent: string, variant: ScreenVariant = "web")
   const shown = useRef(variant);
   /** Last terminal state drawn, so typing redraws at once. */
   const termVersion = useRef(-1);
+  /** Same for gaming mode turning on or off. */
+  const gamingVersion = useRef(-1);
 
   useEffect(() => () => texture.dispose(), [texture]);
 
@@ -633,15 +639,26 @@ export function useScreenTexture(accent: string, variant: ScreenVariant = "web")
     // and the monitor is the scene's main light source. So this draws once and
     // then stops, rather than never drawing.
     const term = getTerminal();
-    const termChanged = term.version !== termVersion.current;
-    if (isReducedMotion() && drawn.current && !termChanged) return;
+    const changed =
+      term.version !== termVersion.current || getGamingVersion() !== gamingVersion.current;
+    if (isReducedMotion() && drawn.current && !changed) return;
+    // The arcade draws on its own texture (useArcadeTexture); this one rests.
+    if (isArcadeOn()) return;
 
     elapsed.current += delta;
     sinceDraw.current += delta;
-    if (sinceDraw.current < 1 / FPS && !termChanged) return;
+    if (sinceDraw.current < 1 / (isGaming() ? GAMING_FPS : FPS) && !changed) return;
     sinceDraw.current = 0;
     drawn.current = true;
     termVersion.current = term.version;
+    gamingVersion.current = getGamingVersion();
+
+    // Gaming mode takes the whole screen.
+    if (isGaming()) {
+      drawGaming(ctx, gamingTime(), gamingLaunchTime(), W, H, isReducedMotion());
+      texture.needsUpdate = true;
+      return;
+    }
 
     ctx.font = `${FONT_SIZE}px ui-monospace, "SF Mono", Menlo, monospace`;
     if (term.open) drawTerminal(ctx, elapsed.current, charW);

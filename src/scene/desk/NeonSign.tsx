@@ -14,6 +14,7 @@ import { findEgg } from "../../lib/eggs";
 import { isReducedMotion, lite } from "../quality";
 import { ROOM, SIGN } from "./dimensions";
 import { enterHover, leaveHover, resetHover } from "./hoverCursor";
+import { gamingHue, isGaming } from "./gaming";
 import { darkBoost } from "./lights";
 import { NEON_COLORS, bumpNeon, flickerLevel, getNeonClicks, subscribeNeon } from "./neon";
 
@@ -159,6 +160,7 @@ export function NeonSign({ label, accent }: NeonSignProps) {
   const tube = useRef<MeshBasicMaterial>(null);
   const text = useRef<MeshBasicMaterial>(null);
   const wash = useRef<PointLight>(null);
+  const rgb = useRef(new Color());
 
   useEffect(() => resetHover, []);
 
@@ -187,13 +189,24 @@ export function NeonSign({ label, accent }: NeonSignProps) {
     [],
   );
 
-  // Flicker after a click, and a brighter glow in the dark.
+  // Flicker after a click, and a brighter glow in the dark. In gaming mode the
+  // tube cycles RGB and pulses at the lofi tempo (76 BPM).
   useFrame(() => {
-    const on = isReducedMotion() ? 1 : flickerLevel();
+    const still = isReducedMotion();
+    const on = still ? 1 : flickerLevel();
     const boost = darkBoost(0.7);
-    tube.current?.color.copy(tubeColor).multiplyScalar(MathUtils.lerp(0.08, 1, on) * boost);
-    text.current?.color.copy(textTint).multiplyScalar(MathUtils.lerp(0.2, 1, on) * boost);
-    if (wash.current) wash.current.intensity = WASH_GAIN * BRIGHTNESS * on * boost;
+    const gaming = isGaming();
+    const beat = gaming && !still ? 0.8 + 0.2 * Math.sin((performance.now() / 1000) * Math.PI * 2 * (76 / 60)) : 1;
+    const base = gaming
+      ? rgb.current.setHSL(gamingHue(0.5), 0.95, 0.55).multiplyScalar(TUBE_GAIN * BRIGHTNESS)
+      : tubeColor;
+    tube.current?.color.copy(base).multiplyScalar(MathUtils.lerp(0.08, 1, on) * boost * beat);
+    text.current?.color.copy(textTint).multiplyScalar(MathUtils.lerp(0.2, 1, on) * boost * beat);
+    if (wash.current) {
+      wash.current.intensity = WASH_GAIN * BRIGHTNESS * on * boost * beat;
+      if (gaming) wash.current.color.setHSL(gamingHue(0.5), 0.9, 0.55);
+      else wash.current.color.set(color);
+    }
   });
 
   return (
