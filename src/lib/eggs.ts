@@ -7,7 +7,17 @@
  */
 
 /** On the home desk. Labels are `egg.<id>` in messages.ts. */
-const HOME = ["lofi", "typing", "thumbsup"] as const;
+const HOME = [
+  "lofi",
+  "typing",
+  "thumbsup",
+  "lights",
+  "neon",
+  "rgb",
+  "spin",
+  "notebook",
+  "terminal",
+] as const;
 
 /** Hidden on job and project pages. Same ids as the scene's points of interest. */
 const HIDDEN = [

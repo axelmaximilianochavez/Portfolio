@@ -1,6 +1,10 @@
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import { Color } from "three";
+import { findEgg } from "../../lib/eggs";
+import { clearFocus, focusPoi } from "../cameraFocus";
 import { SCREEN } from "./dimensions";
+import { enterHover, leaveHover, resetHover } from "./hoverCursor";
+import { closeTerminal, getTerminal, openTerminal } from "./terminal";
 import { useScreenTexture, type ScreenVariant } from "./useScreenTexture";
 
 type MonitorProps = {
@@ -26,6 +30,8 @@ export function Monitor({ accent, glow = 2.15, variant = "web" }: MonitorProps) 
   // PostFX's bloom threshold. See the material note below.
   const tint = useMemo(() => new Color(glow, glow, glow), [glow]);
 
+  useEffect(() => resetHover, []);
+
   return (
     <group position={[0, SCREEN.centreY, SCREEN.z]}>
       {/* Bezel */}
@@ -45,7 +51,26 @@ export function Monitor({ accent, glow = 2.15, variant = "web" }: MonitorProps) 
        *
        * Basic materials cap at the map's own values, hence the >1 tint above
        * to get HDR values for bloom. */}
-      <mesh position={[0, 0, 0.0155]}>
+      {/* Click the screen to open the terminal; click again to leave. */}
+      <mesh
+        position={[0, 0, 0.0155]}
+        onClick={(event) => {
+          event.stopPropagation();
+          if (getTerminal().open) {
+            closeTerminal();
+            clearFocus();
+            return;
+          }
+          focusPoi("terminal");
+          openTerminal();
+          findEgg("terminal");
+        }}
+        onPointerOver={(event) => {
+          event.stopPropagation();
+          enterHover();
+        }}
+        onPointerOut={() => leaveHover()}
+      >
         <planeGeometry args={[SCREEN.width, SCREEN.height]} />
         <meshBasicMaterial map={screen} color={tint} />
       </mesh>

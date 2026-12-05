@@ -82,6 +82,7 @@ export type Poi = {
 
 export type PoiId =
   | "screen"
+  | "terminal"
   | "keyboard"
   | "sign"
   | "shelf"
@@ -128,6 +129,19 @@ export const POIS: Poi[] = [
   // sits between the lens and the panel. Costs some foreshortening on a flat
   // screen, which is the cheaper of the two problems.
   poi("screen", [0, SCREEN.centreY, SCREEN.z], [0.9, 0.3, 1], 0.95, 0.42, 1.35),
+
+  // The terminal: the left (editor) part of the screen, seen almost head-on so
+  // the text is big and straight. Hidden from the palette; the monitor opens it.
+  poi(
+    "terminal",
+    [-SCREEN.width * 0.208, SCREEN.centreY, SCREEN.z],
+    [0.28, 0.12, 1],
+    SCREEN.width * 0.6,
+    SCREEN.height + 0.03,
+    1.22,
+    0,
+    true,
+  ),
 
   // This one is the close dolly shot's sightline, deliberately reused rather
   // than solved fresh: the first attempt came in over the deskmat from 30° and

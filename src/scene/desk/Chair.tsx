@@ -1,5 +1,9 @@
+import { useEffect } from "react";
 import { RoundedBox } from "@react-three/drei";
+import { findEgg } from "../../lib/eggs";
 import { CHAIR, DESK } from "./dimensions";
+import { enterHover, leaveHover, resetHover } from "./hoverCursor";
+import { spinChair } from "./chairSpin";
 
 const SHELL = "#101216";
 const METAL = "#1a1d23";
@@ -20,8 +24,23 @@ export function Chair() {
   /** Casters rest on the floor, which is DESK.height below the desktop. */
   const casterY = -DESK.height + CHAIR.casterRadius;
 
+  useEffect(() => resetHover, []);
+
   return (
-    <group position={[0, 0, CHAIR.z]}>
+    // Click the chair to spin it.
+    <group
+      position={[0, 0, CHAIR.z]}
+      onClick={(event) => {
+        event.stopPropagation();
+        spinChair();
+        findEgg("spin");
+      }}
+      onPointerOver={(event) => {
+        event.stopPropagation();
+        enterHover();
+      }}
+      onPointerOut={() => leaveHover()}
+    >
       {/* Backrest, tilted back slightly. Kept below shoulder height so the
           figure's silhouette stays readable from behind. */}
       <RoundedBox

@@ -1,4 +1,4 @@
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { RoundedBox } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import { MathUtils, Quaternion, Vector3, type Group } from "three";
@@ -7,6 +7,7 @@ import { gesture, toggleThumbsUp } from "./gesture";
 import { enterHover, leaveHover } from "./hoverCursor";
 import { isReducedMotion } from "../quality";
 import { findEgg } from "../../lib/eggs";
+import { spinState } from "./chairSpin";
 import { typing } from "./typingSound";
 
 // Lifted off pure black on purpose: at these light levels a #15-value cloth
@@ -82,6 +83,9 @@ const scratch = {
   a: new Quaternion(),
   b: new Quaternion(),
   identity: new Quaternion(),
+  sway: new Quaternion(),
+  elbowWorld: new Quaternion(),
+  axis: new Vector3(),
 };
 
 /**
@@ -220,7 +224,8 @@ function Hand({ side, gestures = false }: { side: 1 | -1; gestures?: boolean }) 
 
     // Typing fades out as the hand lifts. A hand tapping keys in mid-air is the
     // most obviously wrong thing this could do.
-    const typingWeight = envelope * (1 - pose);
+    // No typing while rolled back from the desk for a chair spin.
+    const typingWeight = envelope * (1 - pose) * (1 - spinState().back);
 
     if (palm.current) {
       palm.current.position.y =
@@ -364,7 +369,7 @@ function GesturingArm({ side }: { side: 1 | -1 }) {
     };
   }, [side]);
 
-  useFrame((_state, delta) => {
+  useFrame((state, delta) => {
     // Advanced here, read by the hand: one number, one owner. Snapped under
     // reduced motion, damped otherwise — the damping is what makes this read as an
     // arm moving rather than a cut between two drawings.
@@ -383,6 +388,19 @@ function GesturingArm({ side }: { side: 1 | -1 }) {
     wristJoint.current?.quaternion.copy(
       scratch.a.slerpQuaternions(scratch.identity, wristTarget, pose),
     );
+
+    // Wave during a chair spin: swing the forearm side to side, around the
+    // body's front-back axis.
+    const wave = isReducedMotion() ? 0 : spinState().wave * pose;
+    if (wave > 0.001 && shoulderJoint.current && elbowJoint.current) {
+      scratch.elbowWorld
+        .copy(shoulderJoint.current.quaternion)
+        .multiply(elbowJoint.current.quaternion)
+        .invert();
+      scratch.axis.set(0, 0, 1).applyQuaternion(scratch.elbowWorld);
+      scratch.sway.setFromAxisAngle(scratch.axis, Math.sin(state.clock.elapsedTime * 11) * 0.45 * wave);
+      elbowJoint.current.quaternion.multiply(scratch.sway);
+    }
   });
 
   return (
@@ -400,6 +418,75 @@ function GesturingArm({ side }: { side: 1 | -1 }) {
             <Hand side={side} gestures />
           </group>
         </group>
+      </group>
+    </group>
+  );
+}
+
+/** Pointer position, -1..1 on both axes, from the whole window. */
+const pointer = { x: 0, y: 0 };
+
+/**
+ * Head and hair, turning toward the mouse. Listens on the window, not the
+ * canvas, because page text sits over the canvas and would block its events.
+ */
+function Head() {
+  const head = useRef<Group>(null);
+  const z = PERSON.z;
+  // Turn around the top of the neck.
+  const pivot: Vec = [0, PERSON.neckY + 0.05, z - 0.03];
+
+  useEffect(() => {
+    const move = (event: PointerEvent) => {
+      pointer.x = (event.clientX / window.innerWidth) * 2 - 1;
+      pointer.y = -((event.clientY / window.innerHeight) * 2 - 1);
+    };
+    const leave = () => {
+      pointer.x = 0;
+      pointer.y = 0;
+    };
+    window.addEventListener("pointermove", move, { passive: true });
+    document.documentElement.addEventListener("mouseleave", leave);
+    return () => {
+      window.removeEventListener("pointermove", move);
+      document.documentElement.removeEventListener("mouseleave", leave);
+    };
+  }, []);
+
+  useFrame((_state, delta) => {
+    const g = head.current;
+    if (!g) return;
+    const still = isReducedMotion();
+    // The figure faces -z, so a pointer on the right (+x) needs a negative yaw.
+    const yaw = still ? 0 : MathUtils.clamp(-pointer.x * 0.9, -0.9, 0.9);
+    const pitch = still ? 0 : MathUtils.clamp(pointer.y * 0.3, -0.12, 0.25);
+    g.rotation.y = MathUtils.damp(g.rotation.y, yaw, 5, delta);
+    g.rotation.x = MathUtils.damp(g.rotation.x, pitch, 5, delta);
+  });
+
+  return (
+    <group ref={head} position={pivot}>
+      <group position={[-pivot[0], -pivot[1], -pivot[2]]}>
+        {/* Scaled to an ellipsoid, not left as a sphere: a head is narrower than
+            it is tall and deeper than it is wide, and a true sphere is what makes
+            a stylised figure look balloon-headed. */}
+        <mesh
+          position={[0, PERSON.headY - 0.01, z - 0.055]}
+          scale={[0.86, 1, 1.04]}
+          castShadow
+        >
+          <sphereGeometry args={[PERSON.headRadius, 32, 24]} />
+          <meshStandardMaterial color={SKIN} roughness={0.8} />
+        </mesh>
+        {/* Hair — the camera is behind, so this is most of what's visible */}
+        <mesh
+          position={[0, PERSON.headY + 0.014, z - 0.042]}
+          scale={[0.88, 0.94, 1.04]}
+          castShadow
+        >
+          <sphereGeometry args={[PERSON.headRadius + 0.009, 32, 24]} />
+          <meshStandardMaterial color={HAIR} roughness={0.95} />
+        </mesh>
       </group>
     </group>
   );
@@ -469,26 +556,7 @@ export function Developer() {
         <cylinderGeometry args={[0.045, 0.052, 0.12, 16]} />
         <meshStandardMaterial color={SKIN} roughness={0.8} />
       </mesh>
-      {/* Scaled to an ellipsoid, not left as a sphere: a head is narrower than
-          it is tall and deeper than it is wide, and a true sphere is what makes
-          a stylised figure look balloon-headed. */}
-      <mesh
-        position={[0, PERSON.headY - 0.01, z - 0.055]}
-        scale={[0.86, 1, 1.04]}
-        castShadow
-      >
-        <sphereGeometry args={[PERSON.headRadius, 32, 24]} />
-        <meshStandardMaterial color={SKIN} roughness={0.8} />
-      </mesh>
-      {/* Hair — the camera is behind, so this is most of what's visible */}
-      <mesh
-        position={[0, PERSON.headY + 0.014, z - 0.042]}
-        scale={[0.88, 0.94, 1.04]}
-        castShadow
-      >
-        <sphereGeometry args={[PERSON.headRadius + 0.009, 32, 24]} />
-        <meshStandardMaterial color={HAIR} roughness={0.95} />
-      </mesh>
+      <Head />
 
       {/* Left arm — still two static capsules, because it never leaves the keys.
           The elbow sits low and slightly wide, so the forearm angles in to the

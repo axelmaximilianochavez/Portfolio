@@ -5,6 +5,7 @@ import { isReducedMotion, lite } from "../quality";
 import { drawGame } from "./gameView";
 import { drawSpace } from "./spaceView";
 import { drawTravel } from "./travelView";
+import { PROMPT, getTerminal, type Tone } from "./terminal";
 
 /**
  * The monitor's contents, drawn to a 2D canvas and fed to the scene as a
@@ -319,6 +320,92 @@ function drawEditor(
   ctx.restore();
 }
 
+/* ---------------------------------------------------------------- terminal */
+
+const TERM: Record<Tone | "prompt" | "bg" | "bar", string> = {
+  bg: "#090c11",
+  bar: "#161b22",
+  prompt: "#58a6ff",
+  cmd: "#e6edf3",
+  out: "#c9d1d9",
+  accent: "#7ee787",
+  dim: "#8b949e",
+  err: "#ff7b72",
+};
+
+/** Splits text into rows of at most `cols` characters, breaking at spaces. */
+function wrap(text: string, cols: number): string[] {
+  const rows: string[] = [];
+  let rest = text;
+  while (rest.length > cols) {
+    let cut = rest.lastIndexOf(" ", cols);
+    // No good space: cut the word.
+    if (cut < cols * 0.4) cut = cols;
+    rows.push(rest.slice(0, cut));
+    rest = "  " + rest.slice(cut).trimStart();
+  }
+  rows.push(rest);
+  return rows;
+}
+
+/** The terminal, drawn in the editor's pane while it is open. */
+function drawTerminal(ctx: CanvasRenderingContext2D, time: number, charW: number) {
+  const term = getTerminal();
+  const BAR_H = 64;
+  const PAD_X = 40;
+
+  ctx.fillStyle = TERM.bg;
+  ctx.fillRect(0, 0, EDITOR_W, H);
+
+  // Title bar with the three window dots.
+  ctx.fillStyle = TERM.bar;
+  ctx.fillRect(0, 0, EDITOR_W, BAR_H);
+  ["#ff5f57", "#febc2e", "#28c840"].forEach((color, i) => {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.arc(32 + i * 30, BAR_H / 2, 9, 0, Math.PI * 2);
+    ctx.fill();
+  });
+  ctx.fillStyle = TERM.dim;
+  ctx.textAlign = "center";
+  ctx.fillText("axel@desk — zsh", EDITOR_W / 2, BAR_H / 2 + 13);
+  ctx.textAlign = "left";
+
+  const cols = Math.floor((EDITOR_W - PAD_X * 2) / charW);
+  type Row = { text: string; tone: Tone; prompt: number };
+  const rows: Row[] = [];
+  for (const line of term.lines) {
+    const prompt = line.tone === "cmd" ? PROMPT.length : 0;
+    wrap(line.text, cols).forEach((text, i) =>
+      rows.push({ text, tone: line.tone, prompt: i === 0 ? prompt : 0 }),
+    );
+  }
+  const live = wrap(PROMPT + term.input, cols);
+  live.forEach((text, i) => rows.push({ text, tone: "cmd", prompt: i === 0 ? PROMPT.length : 0 }));
+
+  const top = BAR_H + 26;
+  const fit = Math.floor((H - top - 16) / LINE_HEIGHT);
+  const shown = rows.slice(-fit);
+
+  shown.forEach((row, i) => {
+    const y = top + i * LINE_HEIGHT + FONT_SIZE;
+    if (row.prompt > 0) {
+      ctx.fillStyle = TERM.prompt;
+      ctx.fillText(row.text.slice(0, row.prompt), PAD_X, y);
+    }
+    ctx.fillStyle = TERM[row.tone];
+    ctx.fillText(row.text.slice(row.prompt), PAD_X + row.prompt * charW, y);
+  });
+
+  // Blinking block caret after the input.
+  if (isReducedMotion() || Math.floor(time * 2) % 2 === 0) {
+    const last = live[live.length - 1];
+    const y = top + (shown.length - 1) * LINE_HEIGHT + FONT_SIZE;
+    ctx.fillStyle = TERM.prompt;
+    ctx.fillRect(PAD_X + last.length * charW, y - FONT_SIZE + 6, charW * 0.6, FONT_SIZE);
+  }
+}
+
 /* --------------------------------------------------------------- dashboard */
 
 function roundRect(
@@ -529,6 +616,8 @@ export function useScreenTexture(accent: string, variant: ScreenVariant = "web")
   const drawn = useRef(false);
   /** Last variant drawn. A new one starts typing from the top. */
   const shown = useRef(variant);
+  /** Last terminal state drawn, so typing redraws at once. */
+  const termVersion = useRef(-1);
 
   useEffect(() => () => texture.dispose(), [texture]);
 
@@ -543,16 +632,20 @@ export function useScreenTexture(accent: string, variant: ScreenVariant = "web")
     // One frame is still required — an undrawn canvas texture is a black panel,
     // and the monitor is the scene's main light source. So this draws once and
     // then stops, rather than never drawing.
-    if (isReducedMotion() && drawn.current) return;
+    const term = getTerminal();
+    const termChanged = term.version !== termVersion.current;
+    if (isReducedMotion() && drawn.current && !termChanged) return;
 
     elapsed.current += delta;
     sinceDraw.current += delta;
-    if (sinceDraw.current < 1 / FPS) return;
+    if (sinceDraw.current < 1 / FPS && !termChanged) return;
     sinceDraw.current = 0;
     drawn.current = true;
+    termVersion.current = term.version;
 
     ctx.font = `${FONT_SIZE}px ui-monospace, "SF Mono", Menlo, monospace`;
-    drawEditor(ctx, elapsed.current, charW, PROGRAMS[variant]);
+    if (term.open) drawTerminal(ctx, elapsed.current, charW);
+    else drawEditor(ctx, elapsed.current, charW, PROGRAMS[variant]);
     if (variant === "game") drawGame(ctx, elapsed.current, accentRef.current, DASH_X, DASH_W, H);
     else if (variant === "travel")
       drawTravel(ctx, elapsed.current, accentRef.current, DASH_X, DASH_W, H);

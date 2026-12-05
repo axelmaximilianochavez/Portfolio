@@ -8,6 +8,7 @@ import { Nav } from "./components/Nav";
 import { SceneBoundary } from "./components/SceneBoundary";
 import { ScrollToTop } from "./components/ScrollToTop";
 import { SiteFooter } from "./components/SiteFooter";
+import { TerminalInput } from "./components/TerminalInput";
 import About from "./pages/About";
 import Contact from "./pages/Contact";
 import Home from "./pages/Home";
@@ -55,6 +56,7 @@ export default function App() {
 
       <FocusChip />
       <EggToast />
+      <TerminalInput />
       <CommandPalette />
     </>
   );

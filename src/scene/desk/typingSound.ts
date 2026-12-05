@@ -84,6 +84,18 @@ function keystroke(at: number, { force, thock }: KeyOptions) {
   body.stop(at + 0.14);
 }
 
+/** One soft key press, for typing in the terminal. Also moves the hands. */
+export function playKeystroke() {
+  typing.until = performance.now() / 1000 + 0.35;
+  const a = getAudio();
+  if (!a) return;
+  resume();
+  keystroke(a.ctx.currentTime + 0.005, {
+    force: 0.45 + Math.random() * 0.25,
+    thock: 175 + Math.random() * 70,
+  });
+}
+
 /**
  * Plays a short burst of typing.
  *

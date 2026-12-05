@@ -1,7 +1,21 @@
-import { useEffect, useMemo } from "react";
-import { CanvasTexture, CatmullRomCurve3, Color, SRGBColorSpace, Vector3 } from "three";
-import { lite } from "../quality";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useFrame } from "@react-three/fiber";
+import {
+  CanvasTexture,
+  CatmullRomCurve3,
+  Color,
+  MathUtils,
+  SRGBColorSpace,
+  Vector3,
+  type MeshBasicMaterial,
+  type PointLight,
+} from "three";
+import { findEgg } from "../../lib/eggs";
+import { isReducedMotion, lite } from "../quality";
 import { ROOM, SIGN } from "./dimensions";
+import { enterHover, leaveHover, resetHover } from "./hoverCursor";
+import { darkBoost } from "./lights";
+import { NEON_COLORS, bumpNeon, flickerLevel, getNeonClicks, subscribeNeon } from "./neon";
 
 const TEX_W = 1120;
 const TEX_H = 400;
@@ -125,16 +139,28 @@ type NeonSignProps = {
 /**
  * Wall-mounted neon sign whose text is the current route's company name.
  *
- * Steady, not blinking — which means it needs no per-frame work at all. Colours
- * are derived once per route and set declaratively, so this component has no
- * useFrame callback and costs nothing on the render loop.
+ * Steady, not blinking. Click it and it flickers and changes colour; it also
+ * glows brighter when the room lights are off.
  *
  * The text is drawn to a canvas rather than using drei's <Text>: troika loads a
  * font at runtime and its default is fetched from a CDN. Everything else in this
  * scene draws its own type the same way.
  */
 export function NeonSign({ label, accent }: NeonSignProps) {
-  const face = useLabelTexture(label, accent);
+  // Clicks since the route last changed pick the colour; a new route starts
+  // again from its own accent.
+  const clicks = useSyncExternalStore(subscribeNeon, getNeonClicks, getNeonClicks);
+  const [since, setSince] = useState({ accent, clicks });
+  if (since.accent !== accent) setSince({ accent, clicks });
+  const step = clicks - (since.accent === accent ? since.clicks : clicks);
+  const color = step === 0 ? accent : NEON_COLORS[(step - 1) % NEON_COLORS.length];
+
+  const face = useLabelTexture(label, color);
+  const tube = useRef<MeshBasicMaterial>(null);
+  const text = useRef<MeshBasicMaterial>(null);
+  const wash = useRef<PointLight>(null);
+
+  useEffect(() => resetHover, []);
 
   const curve = useMemo(
     () =>
@@ -150,8 +176,8 @@ export function NeonSign({ label, accent }: NeonSignProps) {
   // Scaled past 1 so the tube clears PostFX's bloom threshold and reads as lit
   // glass rather than a painted outline.
   const tubeColor = useMemo(
-    () => new Color(accent).multiplyScalar(TUBE_GAIN * BRIGHTNESS),
-    [accent],
+    () => new Color(color).multiplyScalar(TUBE_GAIN * BRIGHTNESS),
+    [color],
   );
 
   // Greyscale multiplier over the label texture — keeps the accent that's baked
@@ -161,8 +187,29 @@ export function NeonSign({ label, accent }: NeonSignProps) {
     [],
   );
 
+  // Flicker after a click, and a brighter glow in the dark.
+  useFrame(() => {
+    const on = isReducedMotion() ? 1 : flickerLevel();
+    const boost = darkBoost(0.7);
+    tube.current?.color.copy(tubeColor).multiplyScalar(MathUtils.lerp(0.08, 1, on) * boost);
+    text.current?.color.copy(textTint).multiplyScalar(MathUtils.lerp(0.2, 1, on) * boost);
+    if (wash.current) wash.current.intensity = WASH_GAIN * BRIGHTNESS * on * boost;
+  });
+
   return (
-    <group position={[SIGN.x, SIGN.y, ROOM.wallZ + SIGN.standoff]}>
+    <group
+      position={[SIGN.x, SIGN.y, ROOM.wallZ + SIGN.standoff]}
+      onClick={(event) => {
+        event.stopPropagation();
+        bumpNeon();
+        findEgg("neon");
+      }}
+      onPointerOver={(event) => {
+        event.stopPropagation();
+        enterHover();
+      }}
+      onPointerOut={() => leaveHover()}
+    >
       {/* Backing panel, a little larger than the tube so the outline reads
           against something rather than floating on the wall. */}
       <mesh position={[0, 0, -0.014]} castShadow>
@@ -173,21 +220,22 @@ export function NeonSign({ label, accent }: NeonSignProps) {
       {/* Neon tube border */}
       <mesh>
         <tubeGeometry args={[curve, 150, SIGN.tube, 8, true]} />
-        <meshBasicMaterial color={tubeColor} />
+        <meshBasicMaterial ref={tube} color={tubeColor} />
       </mesh>
 
       {/* Lettering */}
       <mesh position={[0, 0, 0.002]}>
         <planeGeometry args={[SIGN.width - 0.05, SIGN.height - 0.05]} />
-        <meshBasicMaterial map={face} color={textTint} transparent />
+        <meshBasicMaterial ref={text} map={face} color={textTint} transparent />
       </mesh>
 
       {/* Wash on the wall behind, so the sign reads as a light source rather
           than a bright decal. Skipped on phones to save per-pixel work. */}
       {!lite && (
         <pointLight
+          ref={wash}
           position={[0, 0, 0.16]}
-          color={accent}
+          color={color}
           intensity={WASH_GAIN * BRIGHTNESS}
           distance={1.5}
           decay={1.6}

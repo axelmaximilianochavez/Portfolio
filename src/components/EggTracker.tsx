@@ -21,7 +21,9 @@ export function EggTracker() {
     count === total
       ? t("eggs.done")
       : homeDone
-        ? t("eggs.more").replace("{n}", String(total - count))
+        ? t("eggs.more")
+            .replace("{h}", String(HOME_EGGS.length))
+            .replace("{n}", String(total - count))
         : t("eggs.start");
 
   return (

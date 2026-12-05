@@ -1,5 +1,13 @@
+import { useRef } from "react";
 import { RoundedBox } from "@react-three/drei";
+import { useFrame } from "@react-three/fiber";
+import { MathUtils, type Group } from "three";
+import { isReducedMotion } from "../quality";
 import { DESK, SPEAKERS } from "./dimensions";
+import { getLofiLevel } from "./lofi";
+
+/** Music level below this is ignored, so only the kick and bass move things. */
+const FLOOR = 0.6;
 
 const CABINET = "#15171b";
 /** Slightly lighter than the satellites so it separates from the dark floor. */
@@ -38,12 +46,30 @@ function Driver({
  */
 export function Speakers() {
   const satY = SPEAKERS.satHeight / 2;
+  const sats = useRef<(Group | null)[]>([]);
+  const sub = useRef<Group>(null);
+  const level = useRef(0);
+
+  // Pump to the beat while the lofi radio plays.
+  useFrame((_state, delta) => {
+    const raw = isReducedMotion() ? 0 : getLofiLevel();
+    const hit = MathUtils.clamp((raw - FLOOR) / (1 - FLOOR), 0, 1);
+    // Fast attack, slower release, like a speaker cone.
+    level.current = hit > level.current ? hit : MathUtils.damp(level.current, hit, 10, delta);
+    const l = level.current;
+
+    for (const sat of sats.current) sat?.scale.setScalar(1 + l * 0.08);
+    sub.current?.scale.setScalar(1 + l * 0.1);
+  });
 
   return (
     <group>
-      {[-1, 1].map((side) => (
+      {[-1, 1].map((side, i) => (
         <group
           key={side}
+          ref={(node) => {
+            sats.current[i] = node;
+          }}
           position={[side * SPEAKERS.satelliteX, satY, SPEAKERS.satelliteZ]}
           // Toed in toward the listener, the way you'd actually aim them.
           rotation={[0, -side * 0.28, 0]}
@@ -65,6 +91,7 @@ export function Speakers() {
 
       {/* Subwoofer, on the floor */}
       <group
+        ref={sub}
         position={[
           SPEAKERS.subX,
           -DESK.height + SPEAKERS.subSize / 2,

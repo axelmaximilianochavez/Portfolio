@@ -1855,3 +1855,21 @@ html[data-scene-focus] .nav-scrim {
     opacity: 1;
   }
 }
+
+/* ----------------------------------------------------------------- Terminal */
+
+/* The monitor's terminal types into this input. Off screen but focusable, so
+   keyboards, paste and screen readers all work. The 3D screen shows the text. */
+.terminal-input {
+  position: fixed;
+  left: 0;
+  bottom: 0;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  /* 16px stops iOS from zooming the page when it takes focus. */
+  font-size: 16px;
+  opacity: 0;
+  pointer-events: none;
+}

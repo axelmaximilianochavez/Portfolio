@@ -204,6 +204,9 @@ function hat(a: Audio, bus: Bus, at: number, gain: number) {
 
 let bus: Bus | null = null;
 let busGain: GainNode | null = null;
+/** Taps the music so the speakers can bounce to it. */
+let analyser: AnalyserNode | null = null;
+let bins: Uint8Array<ArrayBuffer> | null = null;
 let crackle: AudioBufferSourceNode | null = null;
 let timer: number | null = null;
 
@@ -228,7 +231,12 @@ function buildBus(a: Audio) {
   lp.frequency.value = 5200;
   lp.Q.value = 0.6;
 
-  busGain.connect(lp).connect(a.master);
+  analyser = ctx.createAnalyser();
+  analyser.fftSize = 256;
+  analyser.smoothingTimeConstant = 0.5;
+  bins = new Uint8Array(analyser.frequencyBinCount);
+
+  busGain.connect(lp).connect(analyser).connect(a.master);
 
   const dry = ctx.createGain();
   dry.gain.value = 0.9;
@@ -391,3 +399,12 @@ export function toggleLofi(): boolean {
 export function isLofiPlaying() {
   return playing;
 }
+
+/** Low-end loudness of the music, 0..1. 0 when nothing plays. */
+export function getLofiLevel(): number {
+  if (!playing || !analyser || !bins) return 0;
+  analyser.getByteFrequencyData(bins);
+  // The first few bins hold the kick and the bass.
+  return (bins[0] + bins[1] + bins[2]) / (3 * 255);
+}
+

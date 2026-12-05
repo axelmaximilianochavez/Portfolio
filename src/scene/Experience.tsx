@@ -1,7 +1,7 @@
 import { useRef } from "react";
 import { Environment, Lightformer } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
-import { MathUtils, type Group } from "three";
+import { MathUtils, type AmbientLight, type DirectionalLight, type Group } from "three";
 import { getFocus } from "./cameraFocus";
 import { isReducedMotion } from "./quality";
 import { Rig } from "./Rig";
@@ -9,6 +9,7 @@ import { markShadowsDirty } from "./shadowUpdates";
 import { OFFSET_X_NEAR, dollyAt, useSceneTarget } from "./sceneConfig";
 import { useScrollViewports } from "./useScrollViewports";
 import { Workspace } from "./desk/Workspace";
+import { lights } from "./desk/lights";
 
 /**
  * Everything inside the Canvas lives here.
@@ -24,8 +25,16 @@ export function Experience() {
   const group = useRef<Group>(null);
   /** False until the first frame has snapped to the route's pose. */
   const settled = useRef(false);
+  const ambient = useRef<AmbientLight>(null);
+  const rim = useRef<DirectionalLight>(null);
 
-  useFrame((_state, delta) => {
+  useFrame((state, delta) => {
+    // Room lights off: dim the room fill, keep a little so shapes still read.
+    const level = lights.level;
+    if (ambient.current) ambient.current.intensity = MathUtils.lerp(0.03, 0.17, level);
+    if (rim.current) rim.current.intensity = MathUtils.lerp(0.12, 0.55, level);
+    state.scene.environmentIntensity = MathUtils.lerp(0.15, 1, level);
+
     if (!group.current) return;
 
     // On scroll-driven routes the sideways offset eases out as the camera closes
@@ -104,7 +113,7 @@ export function Experience() {
 
       {/* Very dim room light. Enough to keep the desk's far edges from going
           fully black, not enough to flatten the screen glow. */}
-      <ambientLight intensity={0.17} />
+      <ambientLight ref={ambient} intensity={0.17} />
 
       {/* Rim light, behind and above the camera side of the person.
        *
@@ -113,7 +122,7 @@ export function Experience() {
        * the shoulders read as disconnected lumps. A cool edge highlight along
        * the head and shoulder line is what separates subject from background;
        * it's the one light here that exists purely for legibility. */}
-      <directionalLight position={[1.6, 2.6, 2.4]} intensity={0.55} color="#93b7d8" />
+      <directionalLight ref={rim} position={[1.6, 2.6, 2.4]} intensity={0.55} color="#93b7d8" />
 
       <Environment resolution={128}>
         <Lightformer

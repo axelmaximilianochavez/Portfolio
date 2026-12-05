@@ -13,11 +13,9 @@ import { ModelPlane } from "./ModelPlane";
 import { WallStars } from "./WallStars";
 import { KeyboardShelf } from "./KeyboardShelf";
 import { Snowboards } from "./Snowboards";
-import { Chair } from "./Chair";
 import { ComplianceBadge } from "./ComplianceBadge";
 import { DevBoard } from "./DevBoard";
 import { Desk } from "./Desk";
-import { Developer } from "./Developer";
 import { Headphones } from "./Headphones";
 import { Keyboard } from "./Keyboard";
 import { Macbook } from "./Macbook";
@@ -31,6 +29,7 @@ import { Phone } from "./Phone";
 import { ToyCars } from "./ToyCars";
 import { Peripherals } from "./Peripherals";
 import { ScreenBar } from "./ScreenBar";
+import { Seat } from "./Seat";
 import { Speakers } from "./Speakers";
 
 /** Routes whose monitor shows something other than the web dashboard. */
@@ -90,8 +89,7 @@ export function Workspace({ accent, label, slug }: WorkspaceProps) {
       <Notebook />
       <Macbook />
       <Peripherals />
-      <Chair />
-      <Developer />
+      <Seat />
 
       {/* Route-specific set dressing. Mounted and unmounted with the route, which
           is cheap here: both are a handful of boxes and one canvas texture each,
