@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useState, useSyncExternalStore } from "react";
 import { useI18n } from "@/i18n/context";
 import { TOUCH } from "@/lib/device";
-import { getFocus, subscribeFocus } from "@/scene/cameraFocus";
+import { getFocus, isGamingShot, subscribeFocus } from "@/scene/cameraFocus";
 
 /** The buttons need the game code, so they load with it, not with the page. */
 const GameButtons = lazy(() => import("./GameButtons").then((m) => ({ default: m.GameButtons })));
@@ -13,7 +13,7 @@ const GameButtons = lazy(() => import("./GameButtons").then((m) => ({ default: m
  */
 export function GamingTouch() {
   const focus = useSyncExternalStore(subscribeFocus, getFocus, () => null);
-  const gaming = TOUCH && (focus?.id === "gaming" || focus?.id === "gamingFull");
+  const gaming = TOUCH && isGamingShot(focus);
 
   // CSS hides the nav while this is set: sideways, it covers the game's top bar.
   useEffect(() => {

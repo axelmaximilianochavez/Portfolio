@@ -1,4 +1,4 @@
-import { clearFocus, focusPoi, getFocus, subscribeFocus } from "@/scene/cameraFocus";
+import { clearFocus, focusPoi, getFocus, isGamingShot, subscribeFocus } from "@/scene/cameraFocus";
 import { isReducedMotion } from "@/scene/quality";
 import { GAMES, hitTest, sameHit, type Cartridge, type Game, type Hit } from "./arcade";
 import { getAudio, resume } from "./audio";
@@ -340,17 +340,12 @@ export function exitGaming(): void {
   leaveLandscape();
   if (lightsWereOn && !areLightsOn()) toggleLights();
   changed();
-  if (isGamingShot()) clearFocus();
-}
-
-function isGamingShot(): boolean {
-  const id = getFocus()?.id;
-  return id === "gaming" || id === "gamingFull";
+  if (isGamingShot(getFocus())) clearFocus();
 }
 
 // Any other camera shot ends gaming mode.
 subscribeFocus(() => {
-  if (state.on && !isGamingShot()) exitGaming();
+  if (state.on && !isGamingShot(getFocus())) exitGaming();
 });
 
 /* ------------------------------------------------------------------ sounds */

@@ -366,3 +366,8 @@ export function clearFocus() {
   state.current = null;
   emit();
 }
+
+/** One of the two gaming mode shots (before and after launch). */
+export function isGamingShot(poi: Poi | null): boolean {
+  return poi?.id === "gaming" || poi?.id === "gamingFull";
+}

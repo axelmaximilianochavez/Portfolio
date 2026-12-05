@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { MathUtils, Vector3, type PerspectiveCamera } from "three";
-import { getFocus, type Poi } from "./cameraFocus";
+import { getFocus, isGamingShot, type Poi } from "./cameraFocus";
 import { isReducedMotion } from "./quality";
 import { dollyAt, useSceneTarget } from "./sceneConfig";
 import { useScrollViewports } from "./useScrollViewports";
@@ -157,7 +157,9 @@ export function Rig({ strength = 0.12, lambda = 2.5 }: RigProps) {
     // zoom level instead of fighting the framing. Halved while focused: the
     // whole point of a focused shot is that it holds still. Gone entirely under
     // reduced motion — it's the most literal form of unrequested movement here.
-    const drift = still ? 0 : focus ? strength * 0.5 : strength;
+    // Gone in gaming mode too: the game screen must hold still while you play
+    // (on a phone, each tap on the touch buttons used to swing it).
+    const drift = still || isGamingShot(focus) ? 0 : focus ? strength * 0.5 : strength;
     pos.x += pointer.current.x * drift;
     pos.y += pointer.current.y * drift * 0.5;
 
