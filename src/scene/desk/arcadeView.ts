@@ -1,8 +1,8 @@
 import { useArcade } from "../../store/arcade";
 import { GAMES, LAYOUT, LH, LW, TOUCH, type Hit, type Rect } from "./arcade";
 import { drawFlightArt, drawSnowArt } from "./arcadeArt";
-import { getArcade, getCartridge } from "./gaming";
-import { drawText } from "./pixelFont";
+import { FILL_TIME, getArcade, getCartridge } from "./gaming";
+import { drawText, textWidth } from "./pixelFont";
 import {
   BLUE_BOTTOM,
   BLUE_TOP,
@@ -181,18 +181,68 @@ function drawMenu(ctx: CanvasRenderingContext2D, t: number, still: boolean) {
 
 /* ------------------------------------------------------------------ card */
 
-/** The big and small lines on the card screen. */
-const CARD = {
-  soon: ["COMING SOON", "THIS GAME IS ON ITS WAY"],
-  busy: ["LOADING", "GETTING THE GAME READY"],
-  failed: ["NO SIGNAL", "THE GAME COULD NOT LOAD"],
-} as const;
+/** Seconds for the loading bar to get most of the way to 90% while it waits. */
+const BAR_EASE = 1.5;
+const BLOCKS = 24;
+const BLOCK_W = 7;
+const BLOCK_GAP = 2;
+const GOLD_TOP: RGB = [255, 232, 120];
+const GOLD_BOTTOM: RGB = [200, 96, 0];
 
-/** A game that is not running: coming soon, still loading, or failed to load. */
+/**
+ * 0..1 for the loading bar. A download can't tell us how far it is, so the
+ * bar eases toward 90% while it waits, then fills up when the game is ready.
+ */
+function loadingProgress(): number {
+  const { loading, loadAt, doneAt } = getArcade();
+  const waited = (until: number) => 0.9 * (1 - Math.exp(-(until - loadAt) / BAR_EASE));
+  if (loading !== "done") return waited(now());
+  const from = waited(doneAt);
+  return from + (1 - from) * smooth(Math.min(1, (now() - doneAt) / FILL_TIME));
+}
+
+/** "LOADING..." and a framed bar of gold blocks, with the percent under it. */
+function drawLoadingBar(ctx: CanvasRenderingContext2D, t: number, still: boolean) {
+  const progress = loadingProgress();
+
+  drawText(ctx, "LOADING", LW / 2, 74, 2, YELLOW, { align: "center", outline: INK });
+  const dots = still ? 3 : Math.floor(t * 3) % 4;
+  const dotsX = LW / 2 + textWidth("LOADING", 2) / 2 + 2;
+  drawText(ctx, ".".repeat(dots), dotsX, 74, 2, YELLOW, { outline: INK });
+
+  // The frame: dark edge, white line, dark inside.
+  const w = BLOCKS * (BLOCK_W + BLOCK_GAP) - BLOCK_GAP;
+  const x = Math.round((LW - w) / 2);
+  const y = 98;
+  const h = 8;
+  ctx.fillStyle = INK;
+  ctx.fillRect(x - 3, y - 3, w + 6, h + 6);
+  ctx.fillStyle = "#e8ecff";
+  ctx.fillRect(x - 2, y - 2, w + 4, h + 4);
+  ctx.fillStyle = "#0a0a3a";
+  ctx.fillRect(x - 1, y - 1, w + 2, h + 2);
+
+  // Full blocks are gold. The next one blinks, so a slow load still moves.
+  const full = Math.floor(progress * BLOCKS);
+  for (let i = 0; i < BLOCKS; i++) {
+    const block = { x: x + i * (BLOCK_W + BLOCK_GAP), y, w: BLOCK_W, h };
+    if (i < full) {
+      bands(ctx, block, GOLD_TOP, GOLD_BOTTOM);
+      ctx.fillStyle = "#fff8d0";
+      ctx.fillRect(block.x, block.y, block.w, 1);
+    } else {
+      const next = i === full && !still && Math.floor(t * 4) % 2 === 0;
+      ctx.fillStyle = next ? "#8a5a10" : "#1c2470";
+      ctx.fillRect(block.x, block.y, block.w, block.h);
+    }
+  }
+
+  drawText(ctx, `${Math.floor(progress * 100)}%`, LW / 2, y + h + 6, 1, WHITE, { align: "center", shadow: INK });
+}
+
+/** A game that is not running: loading, failed to load, or coming soon. */
 function drawCard(ctx: CanvasRenderingContext2D, index: number, t: number, still: boolean) {
-  const blinkOn = still || Math.floor(t / 0.5) % 2 === 0;
-  const { loading } = getArcade();
-  const [big, small] = CARD[loading === "idle" ? "soon" : loading];
+  const { loading, hover } = getArcade();
 
   // The game's picture across the whole screen, darkened.
   drawArt(ctx, index, { x: 0, y: 0, w: LW, h: LH }, t);
@@ -200,12 +250,21 @@ function drawCard(ctx: CanvasRenderingContext2D, index: number, t: number, still
   ctx.fillRect(0, 0, LW, LH);
 
   goldText(ctx, GAMES[index].title, LW / 2, 50, "center");
-  if (blinkOn) {
-    drawText(ctx, big, LW / 2, 78, 2, YELLOW, { align: "center", outline: INK });
-  }
-  drawText(ctx, small, LW / 2, 104, 1, WHITE, { align: "center", shadow: INK });
 
-  button(ctx, LAYOUT.back, "◀ BACK", true, isHover(getArcade().hover, "back"));
+  if (loading === "busy" || loading === "done") {
+    drawLoadingBar(ctx, t, still);
+  } else {
+    const [big, small] =
+      loading === "failed"
+        ? ["NO SIGNAL", "THE GAME COULD NOT LOAD"]
+        : ["COMING SOON", "THIS GAME IS ON ITS WAY"];
+    if (still || Math.floor(t / 0.5) % 2 === 0) {
+      drawText(ctx, big, LW / 2, 78, 2, YELLOW, { align: "center", outline: INK });
+    }
+    drawText(ctx, small, LW / 2, 104, 1, WHITE, { align: "center", shadow: INK });
+  }
+
+  button(ctx, LAYOUT.back, "◀ BACK", true, isHover(hover, "back"));
 
   drawFooter(ctx, t, TOUCH ? "TAP BACK FOR THE MENU" : "ENTER OR ESC: MENU");
 }

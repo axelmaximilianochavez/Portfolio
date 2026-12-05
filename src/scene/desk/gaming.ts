@@ -82,15 +82,18 @@ export const MENU_DELAY = 1.1;
 /**
  * The game menu. `button`: 0 = PLAY, 1 = EXIT (keyboard focus). `playing` is
  * the game being played (or its loading or "coming soon" screen), or -1 for
- * the menu. `loading` is "busy" while a game's bundle downloads. `switchAt` is
- * when the screen last changed, for the old-TV switch effect.
+ * the menu. `loading` is "busy" while a game's bundle downloads, then "done"
+ * while the loading bar fills up. `switchAt` is when the screen last changed,
+ * for the old-TV switch effect.
  */
 const arcade = {
   game: 0,
   button: 0 as 0 | 1,
   hover: null as Hit,
   playing: -1,
-  loading: "idle" as "idle" | "busy" | "failed",
+  loading: "idle" as "idle" | "busy" | "done" | "failed",
+  loadAt: 0,
+  doneAt: 0,
   playAt: 0,
   switchAt: 0,
 };
@@ -139,14 +142,31 @@ function playGame(): void {
   if (load) void loadGame(load);
 }
 
+/** Seconds the loading bar takes to fill up once the game has loaded. */
+export const FILL_TIME = 0.35;
+/** A load quicker than this starts the game at once: the bar was barely seen. */
+const QUICK_LOAD = 0.3;
+
+const wait = (seconds: number) => new Promise((resolve) => setTimeout(resolve, seconds * 1000));
+
 /** Downloads a game, then starts it, unless we left while it loaded. */
 async function loadGame(load: NonNullable<Game["load"]>): Promise<void> {
   const id = ++loadId;
   arcade.loading = "busy";
+  arcade.loadAt = now();
   changed();
   try {
     const loaded = await load();
     if (id !== loadId) return;
+    if (now() - arcade.loadAt > QUICK_LOAD) {
+      // Let the bar reach 100% (and stay a moment) before the game starts.
+      arcade.loading = "done";
+      arcade.doneAt = now();
+      changed();
+      await wait(FILL_TIME + 0.2);
+      if (id !== loadId) return;
+      arcade.switchAt = now();
+    }
     cartridge = loaded;
     arcade.loading = "idle";
     cartridge.start();

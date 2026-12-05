@@ -4,7 +4,7 @@ import { CanvasTexture, SRGBColorSpace } from "three";
 import { isReducedMotion, lite } from "../quality";
 import { LH, LW } from "./arcade";
 import { drawArcade } from "./arcadeView";
-import { MENU_DELAY, gamingLaunchTime, getCartridge, getGamingVersion, isArcadeOn } from "./gaming";
+import { MENU_DELAY, gamingLaunchTime, getArcade, getCartridge, getGamingVersion, isArcadeOn } from "./gaming";
 
 /**
  * The monitor's picture while the arcade is on: a small canvas of its own
@@ -35,10 +35,13 @@ export function useArcadeTexture(): CanvasTexture {
     if (!isArcadeOn()) return;
     const game = getCartridge();
     const playing = game !== null;
+    const { loading } = getArcade();
+    const moving = playing || loading === "busy" || loading === "done";
     const changed = getGamingVersion() !== version.current;
     const still = isReducedMotion();
     // With reduced motion the menu only redraws when something changes.
-    if (still && !playing && !changed) return;
+    // A game and the loading bar always keep moving.
+    if (still && !moving && !changed) return;
 
     sinceDraw.current += delta;
     // A little slack, so 60 fps is not cut to 30 by timing noise.
