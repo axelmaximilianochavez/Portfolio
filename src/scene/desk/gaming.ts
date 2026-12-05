@@ -1,7 +1,7 @@
 import { clearFocus, focusPoi, getFocus, isGamingShot, subscribeFocus } from "@/scene/cameraFocus";
 import { isReducedMotion } from "@/scene/quality";
 import { GAMES, hitTest, sameHit, type Cartridge, type Game, type Hit } from "./arcade";
-import { getAudio, resume } from "./audio";
+import { getAudio, playInSilentMode, resume } from "./audio";
 import { leaveLandscape, turnLandscape } from "./landscape";
 import { areLightsOn, toggleLights } from "./lights";
 import { flickerNeon } from "./neon";
@@ -309,11 +309,16 @@ export function enterGaming(): void {
   lightsWereOn = areLightsOn();
   if (lightsWereOn) toggleLights();
   flickerNeon();
+  // Before the first sound: a game should be heard even on a silent iPhone.
+  playInSilentMode(true);
   playPowerUp();
   window.addEventListener("keydown", onKeyDown);
   window.addEventListener("keyup", onKeyUp);
   window.addEventListener("pointerup", onPointerUp);
   window.addEventListener("blur", releaseGameKeys);
+  // iOS only wakes sound when a tap ends (finger up). The touch buttons act
+  // on finger down, so wake it here too.
+  window.addEventListener("touchend", resume, { passive: true });
   void turnLandscape();
   focusPoi("gaming");
   changed();
@@ -337,6 +342,8 @@ export function exitGaming(): void {
   window.removeEventListener("keyup", onKeyUp);
   window.removeEventListener("pointerup", onPointerUp);
   window.removeEventListener("blur", releaseGameKeys);
+  window.removeEventListener("touchend", resume);
+  playInSilentMode(false);
   leaveLandscape();
   if (lightsWereOn && !areLightsOn()) toggleLights();
   changed();

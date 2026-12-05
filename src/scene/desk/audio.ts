@@ -61,7 +61,24 @@ export function getAudio(): Audio | null {
   return audio;
 }
 
-/** Browsers start the context suspended until a gesture. */
+/**
+ * Browsers start the context paused until a tap or key. iOS can also pause it
+ * later ("interrupted": screen lock, a call, another app), so wake it from any
+ * state that isn't running.
+ */
 export function resume() {
-  if (audio && audio.ctx.state === "suspended") void audio.ctx.resume();
+  if (audio && audio.ctx.state !== "running") audio.ctx.resume().catch(() => {});
+}
+
+/** Not in every DOM type list yet: only Safari has it (iOS 17+). */
+type WithAudioSession = Navigator & { audioSession?: { type: string } };
+
+/**
+ * On iPhone, sound made like ours follows the Silent switch. "playback" plays
+ * it anyway, like a video; "auto" goes back to normal. Other browsers don't
+ * have this, so nothing changes there.
+ */
+export function playInSilentMode(on: boolean): void {
+  const session = (navigator as WithAudioSession).audioSession;
+  if (session) session.type = on ? "playback" : "auto";
 }
