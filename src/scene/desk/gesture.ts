@@ -20,6 +20,17 @@ export const gesture = { target: 0, pose: 0 };
 
 const listeners = new Set<() => void>();
 
+/**
+ * Moves `pose` toward `target` (snaps under reduced motion). Call once per frame
+ * from whichever figure is on screen.
+ */
+export function advanceGesture(delta: number, still: boolean): number {
+  gesture.pose = still
+    ? gesture.target
+    : gesture.pose + (gesture.target - gesture.pose) * (1 - Math.exp(-6 * delta));
+  return gesture.pose;
+}
+
 export function isThumbsUp(): boolean {
   return gesture.target === 1;
 }

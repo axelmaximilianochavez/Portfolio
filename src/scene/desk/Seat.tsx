@@ -5,7 +5,7 @@ import { isReducedMotion } from "@/scene/quality";
 import { markShadowsDirty } from "@/scene/shadowUpdates";
 import { Chair } from "./Chair";
 import { CHAIR } from "./dimensions";
-import { Developer } from "./Developer";
+import { Person } from "./Person";
 import { spinState } from "./chairSpin";
 import { aside, isGaming } from "./gaming";
 
@@ -65,7 +65,7 @@ export function Seat() {
       <group ref={turn}>
         <group position={[0, 0, -CHAIR.z]}>
           <Chair />
-          <Developer />
+          <Person />
         </group>
       </group>
     </group>

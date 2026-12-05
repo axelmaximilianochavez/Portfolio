@@ -1,15 +1,16 @@
-import { useEffect, useMemo, useRef } from "react";
+import { useMemo, useRef } from "react";
 import { RoundedBox } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import { MathUtils, Quaternion, Vector3, type Group } from "three";
 import { PERSON } from "./dimensions";
-import { gesture, toggleThumbsUp } from "./gesture";
+import { advanceGesture, gesture, toggleThumbsUp } from "./gesture";
 import { enterHover, leaveHover } from "./hoverCursor";
 import { isReducedMotion } from "@/scene/quality";
 import { findEgg } from "@/store/eggs";
 import { spinState } from "./chairSpin";
 import { aside } from "./gaming";
-import { typing } from "./typingSound";
+import { lookAtPointer, usePointerTracking } from "./pointer";
+import { typingEnvelope } from "./typingSound";
 
 // Lifted off pure black on purpose: at these light levels a #15-value cloth
 // reads as a hole in the frame rather than a person.
@@ -17,7 +18,7 @@ const CLOTH = "#20242c";
 const SKIN = "#4a3f36";
 const HAIR = "#14161b";
 
-type Vec = [number, number, number];
+export type Vec = [number, number, number];
 
 /**
  * Joint positions for the typing pose, in the Developer group's space.
@@ -215,13 +216,7 @@ function Hand({ side, gestures = false }: { side: 1 | -1; gestures?: boolean }) 
     // Ambient typing stops under reduced motion; the gesture does NOT. It was
     // asked for by a click, and a user-initiated change is exactly what the
     // preference still allows — it just arrives without travelling.
-    const envelope = still
-      ? 0
-      : performance.now() / 1000 < typing.until
-        ? 1
-        : // Slow envelope so typing comes in bursts with pauses for thought, and
-          // the two hands are offset so they never burst in unison.
-          0.35 + 0.65 * Math.max(0, Math.sin(t * 0.31 + (side > 0 ? 1.2 : 0)));
+    const envelope = typingEnvelope(t, side, still);
 
     // Typing fades out as the hand lifts. A hand tapping keys in mid-air is the
     // most obviously wrong thing this could do.
@@ -374,11 +369,7 @@ function GesturingArm({ side }: { side: 1 | -1 }) {
     // Advanced here, read by the hand: one number, one owner. Snapped under
     // reduced motion, damped otherwise — the damping is what makes this read as an
     // arm moving rather than a cut between two drawings.
-    gesture.pose = isReducedMotion()
-      ? gesture.target
-      : MathUtils.damp(gesture.pose, gesture.target, 6, delta);
-
-    const pose = gesture.pose;
+    const pose = advanceGesture(delta, isReducedMotion());
 
     shoulderJoint.current?.quaternion.copy(
       scratch.a.slerpQuaternions(scratch.identity, upperTarget, pose),
@@ -424,43 +415,19 @@ function GesturingArm({ side }: { side: 1 | -1 }) {
   );
 }
 
-/** Pointer position, -1..1 on both axes, from the whole window. */
-const pointer = { x: 0, y: 0 };
-
-/**
- * Head and hair, turning toward the mouse. Listens on the window, not the
- * canvas, because page text sits over the canvas and would block its events.
- */
+/** Head and hair, turning toward the mouse. */
 function Head() {
   const head = useRef<Group>(null);
   const z = PERSON.z;
   // Turn around the top of the neck.
   const pivot: Vec = [0, PERSON.neckY + 0.05, z - 0.03];
 
-  useEffect(() => {
-    const move = (event: PointerEvent) => {
-      pointer.x = (event.clientX / window.innerWidth) * 2 - 1;
-      pointer.y = -((event.clientY / window.innerHeight) * 2 - 1);
-    };
-    const leave = () => {
-      pointer.x = 0;
-      pointer.y = 0;
-    };
-    window.addEventListener("pointermove", move, { passive: true });
-    document.documentElement.addEventListener("mouseleave", leave);
-    return () => {
-      window.removeEventListener("pointermove", move);
-      document.documentElement.removeEventListener("mouseleave", leave);
-    };
-  }, []);
+  usePointerTracking();
 
   useFrame((_state, delta) => {
     const g = head.current;
     if (!g) return;
-    const still = isReducedMotion();
-    // The figure faces -z, so a pointer on the right (+x) needs a negative yaw.
-    const yaw = still ? 0 : MathUtils.clamp(-pointer.x * 0.9, -0.9, 0.9);
-    const pitch = still ? 0 : MathUtils.clamp(pointer.y * 0.3, -0.12, 0.25);
+    const { yaw, pitch } = lookAtPointer(isReducedMotion());
     g.rotation.y = MathUtils.damp(g.rotation.y, yaw, 5, delta);
     g.rotation.x = MathUtils.damp(g.rotation.x, pitch, 5, delta);
   });
@@ -494,6 +461,42 @@ function Head() {
 }
 
 /**
+ * Shoulder spots that give a thumbs up when tapped.
+ *
+ * BOTH are clickable, not only the right one. The interaction is "tap them on
+ * the shoulder", and from behind you cannot tell whose shoulder is whose. The
+ * invisible sphere is a bigger hit area than the small visible cap.
+ */
+export function ShoulderTargets({ spots, caps = false }: { spots: Vec[]; caps?: boolean }) {
+  return spots.map((spot) => (
+    <group
+      key={spot.join()}
+      position={spot}
+      onClick={(event) => {
+        event.stopPropagation();
+        toggleThumbsUp();
+        findEgg("thumbsup");
+      }}
+      onPointerOver={(event) => {
+        event.stopPropagation();
+        enterHover();
+      }}
+      onPointerOut={() => leaveHover()}
+    >
+      {caps && (
+        <mesh castShadow>
+          <sphereGeometry args={[0.075, 20, 16]} />
+          <meshStandardMaterial color={CLOTH} roughness={0.9} />
+        </mesh>
+      )}
+      <mesh visible={false}>
+        <sphereGeometry args={[0.135, 8, 6]} />
+      </mesh>
+    </group>
+  ));
+}
+
+/**
  * Seen from three-quarters behind, a seated person is a head, a shoulder line,
  * forearms, and hands on the keyboard. The chair lives in Chair.tsx.
  */
@@ -514,41 +517,7 @@ export function Developer() {
         <meshStandardMaterial color={CLOTH} roughness={0.9} />
       </RoundedBox>
 
-      {/*
-        Shoulder caps, which double as the click target for the gesture.
-
-        BOTH are clickable, not only the right one. The interaction is "tap them on
-        the shoulder", and from behind a stylised figure you cannot tell whose
-        shoulder is whose — insisting on the anatomically correct side would mean
-        half the taps silently do nothing. The right hand answers either way.
-
-        The invisible sphere is a bigger hit area: the visible cap is 7.5cm across
-        and projects to barely twenty pixels at the landing shot.
-      */}
-      {[-sx, sx].map((x) => (
-        <group
-          key={x}
-          position={[x, PERSON.shoulderY, z]}
-          onClick={(event) => {
-            event.stopPropagation();
-            toggleThumbsUp();
-            findEgg("thumbsup");
-          }}
-          onPointerOver={(event) => {
-            event.stopPropagation();
-            enterHover();
-          }}
-          onPointerOut={() => leaveHover()}
-        >
-          <mesh castShadow>
-            <sphereGeometry args={[0.075, 20, 16]} />
-            <meshStandardMaterial color={CLOTH} roughness={0.9} />
-          </mesh>
-          <mesh visible={false}>
-            <sphereGeometry args={[0.135, 8, 6]} />
-          </mesh>
-        </group>
-      ))}
+      <ShoulderTargets spots={[[-sx, PERSON.shoulderY, z], [sx, PERSON.shoulderY, z]]} caps />
 
       {/* Neck and head, nudged toward the desk. People at keyboards lean in,
           and that small forward offset is most of what separates "working" from

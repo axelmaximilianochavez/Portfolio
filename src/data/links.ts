@@ -20,3 +20,6 @@ export const profiles = PROFILES.filter((profile) => profile.href.length > 0);
 
 /** This site's own code. Shown in the footer and the command palette. */
 export const SOURCE_URL = "https://github.com/axelmaximilianochavez/Portfolio";
+
+/** License of the 3D character (made with Meshy, free plan). */
+export const MODEL_LICENSE = "https://creativecommons.org/licenses/by/4.0/";

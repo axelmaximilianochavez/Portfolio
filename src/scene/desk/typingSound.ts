@@ -25,6 +25,16 @@ import { getAudio, resume } from "./audio";
  */
 export const typing = { until: 0 };
 
+/**
+ * How hard one hand types right now, 0..1. Full during a burst; otherwise slow
+ * waves with pauses, the two hands offset so they never move in unison.
+ */
+export function typingEnvelope(t: number, side: 1 | -1, still: boolean): number {
+  if (still) return 0;
+  if (performance.now() / 1000 < typing.until) return 1;
+  return 0.35 + 0.65 * Math.max(0, Math.sin(t * 0.31 + (side > 0 ? 1.2 : 0)));
+}
+
 /** Keystroke level, relative to the shared master. */
 const LEVEL = 0.85;
 
