@@ -2,7 +2,8 @@ import { useEffect, useRef } from "react";
 import type { ThreeEvent } from "@react-three/fiber";
 import { clearFocus, focusPoi, getFocus, type PoiId } from "./cameraFocus";
 import { enterHover, leaveHover } from "./desk/hoverCursor";
-import { findEgg, isEgg } from "../lib/eggs";
+import { isEgg } from "../lib/eggs";
+import { findEgg } from "../store/eggs";
 
 /**
  * Makes a scene object click-to-focus: the same camera move the palette's "Look

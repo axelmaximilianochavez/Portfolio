@@ -6,7 +6,7 @@ import { PERSON } from "./dimensions";
 import { gesture, toggleThumbsUp } from "./gesture";
 import { enterHover, leaveHover } from "./hoverCursor";
 import { isReducedMotion } from "../quality";
-import { findEgg } from "../../lib/eggs";
+import { findEgg } from "../../store/eggs";
 import { spinState } from "./chairSpin";
 import { aside } from "./gaming";
 import { typing } from "./typingSound";

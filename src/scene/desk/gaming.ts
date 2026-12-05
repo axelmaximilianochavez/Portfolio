@@ -1,21 +1,20 @@
 import { clearFocus, focusPoi, getFocus, subscribeFocus } from "../cameraFocus";
 import { isReducedMotion } from "../quality";
-import { GAMES, hitTest, sameHit, type Hit } from "./arcade";
+import { GAMES, hitTest, sameHit, type Cartridge, type Game, type Hit } from "./arcade";
 import { getAudio, resume } from "./audio";
 import { areLightsOn, toggleLights } from "./lights";
 import { flickerNeon } from "./neon";
-import { isSnowOn, releaseSnowKeys, snowKey, snowPointer, startSnow, stopSnow } from "./snowboard/game";
 
 /**
  * Gaming mode: the camera moves to the monitor, the lights go down, the PC fans
  * and the neon sign go RGB, and the screen plays an intro. When it is ready,
  * Enter (or a tap on the screen) launches it: the camera moves in close, the
- * galaxy flight speeds up, then the arcade menu shows (see arcade.ts). The
- * snowboarding game lives in snowboard/.
+ * galaxy flight speeds up, then the arcade menu shows (see arcade.ts). Each
+ * game is its own bundle, loaded when you press PLAY.
  *
- * Plain state outside React, like the other desk stores. No three.js here, so
- * the terminal can import it. Leaving the camera shot (Esc, the chip's button,
- * another point of interest) leaves gaming mode too.
+ * Plain state outside React, like the other desk stores. No three.js here; the
+ * terminal loads this file when you type `game`. Leaving the camera shot (Esc,
+ * the chip's button, another point of interest) leaves gaming mode too.
  */
 
 /** Intro timing, in seconds. The screen drawing uses the same numbers. */
@@ -82,13 +81,31 @@ export const MENU_DELAY = 1.1;
 
 /**
  * The game menu. `button`: 0 = PLAY, 1 = EXIT (keyboard focus). `playing` is
- * the game being played (or its "coming soon" screen), or -1 for the menu.
- * `switchAt` is when the screen last changed, for the old-TV switch effect.
+ * the game being played (or its loading or "coming soon" screen), or -1 for
+ * the menu. `loading` is "busy" while a game's bundle downloads. `switchAt` is
+ * when the screen last changed, for the old-TV switch effect.
  */
-const arcade = { game: 0, button: 0 as 0 | 1, hover: null as Hit, playing: -1, playAt: 0, switchAt: 0 };
+const arcade = {
+  game: 0,
+  button: 0 as 0 | 1,
+  hover: null as Hit,
+  playing: -1,
+  loading: "idle" as "idle" | "busy" | "failed",
+  playAt: 0,
+  switchAt: 0,
+};
+
+/** The game running now, once its bundle has loaded. */
+let cartridge: Cartridge | null = null;
+/** Goes up to cancel a game that is still loading. */
+let loadId = 0;
 
 export function getArcade(): Readonly<typeof arcade> {
   return arcade;
+}
+
+export function getCartridge(): Cartridge | null {
+  return cartridge;
 }
 
 /** The arcade (menu or a game) is on the screen. */
@@ -115,14 +132,45 @@ function playGame(): void {
   arcade.playing = arcade.game;
   arcade.playAt = arcade.switchAt = now();
   arcade.hover = null;
-  if (GAMES[arcade.game].id === "snowboard") startSnow();
   blip(880, 0.08);
   blip(1320, 0.1, 0.08);
   changed();
+  const { load } = GAMES[arcade.game];
+  if (load) void loadGame(load);
+}
+
+/** Downloads a game, then starts it, unless we left while it loaded. */
+async function loadGame(load: NonNullable<Game["load"]>): Promise<void> {
+  const id = ++loadId;
+  arcade.loading = "busy";
+  changed();
+  try {
+    const loaded = await load();
+    if (id !== loadId) return;
+    cartridge = loaded;
+    arcade.loading = "idle";
+    cartridge.start();
+  } catch {
+    if (id !== loadId) return;
+    arcade.loading = "failed";
+  }
+  changed();
+}
+
+/** Stops the running game, or cancels one that is still loading. */
+function stopGame(): void {
+  loadId += 1;
+  cartridge?.stop();
+  cartridge = null;
+  arcade.loading = "idle";
+}
+
+function releaseGameKeys(): void {
+  cartridge?.releaseKeys();
 }
 
 function backToMenu(): void {
-  stopSnow();
+  stopGame();
   arcade.playing = -1;
   arcade.switchAt = now();
   blip(440);
@@ -131,8 +179,8 @@ function backToMenu(): void {
 
 /** A press or release on the screen while a game runs (texture coordinates). */
 export function pointerGamingScreen(u: number, v: number, down: boolean): void {
-  if (!state.on || !isSnowOn()) return;
-  if (snowPointer(u, 1 - v, down) === "quit") backToMenu();
+  if (!state.on || !cartridge) return;
+  if (cartridge.pointer(u, 1 - v, down) === "quit") backToMenu();
 }
 
 /** A click or tap on the screen, at `u, v` (texture coordinates, 0..1 from the bottom-left). */
@@ -142,7 +190,7 @@ export function pressGamingScreen(u?: number, v?: number): void {
     return;
   }
   // A game takes presses itself (pointerGamingScreen).
-  if (!isMenuOpen() || isSnowOn() || u === undefined || v === undefined) return;
+  if (!isMenuOpen() || cartridge || u === undefined || v === undefined) return;
   const hit = hitTest(u, 1 - v, arcade.playing >= 0);
   if (!hit) return;
   if (hit.kind === "game") {
@@ -156,7 +204,7 @@ export function pressGamingScreen(u?: number, v?: number): void {
 
 /** The pointer moving over the screen, for hover highlights. */
 export function hoverGamingScreen(u: number, v: number): void {
-  const hit = isMenuOpen() && !isSnowOn() ? hitTest(u, 1 - v, arcade.playing >= 0) : null;
+  const hit = isMenuOpen() && !cartridge ? hitTest(u, 1 - v, arcade.playing >= 0) : null;
   if (sameHit(hit, arcade.hover)) return;
   arcade.hover = hit;
   changed();
@@ -166,12 +214,12 @@ function onKeyDown(event: KeyboardEvent) {
   if (document.documentElement.dataset.paletteOpen) return;
 
   // A game gets the keys. Esc goes back to the menu, not out of gaming mode.
-  if (isSnowOn()) {
+  if (cartridge) {
     if (event.repeat && event.key !== "ArrowLeft" && event.key !== "ArrowRight") {
       if (event.key === " " || event.key.startsWith("Arrow")) event.preventDefault();
       return;
     }
-    const result = snowKey(event.key, true);
+    const result = cartridge.key(event.key, true);
     if (result === "ignored") return;
     event.preventDefault();
     if (event.key === "Escape") event.stopImmediatePropagation();
@@ -195,8 +243,8 @@ function onKeyDown(event: KeyboardEvent) {
 
   if (!isMenuOpen()) return;
 
-  // On "coming soon", Esc goes back to the menu instead of leaving gaming
-  // mode. This listener was added before the focus chip's, so it runs first.
+  // On "coming soon" (or loading), Esc goes back to the menu instead of
+  // leaving gaming mode. This listener was added before the focus chip's, so it runs first.
   if (arcade.playing >= 0) {
     if (event.key === "Escape" || event.key === "Backspace") {
       event.preventDefault();
@@ -218,12 +266,12 @@ function onKeyDown(event: KeyboardEvent) {
 }
 
 function onKeyUp(event: KeyboardEvent) {
-  if (isSnowOn() && snowKey(event.key, false) !== "ignored") event.preventDefault();
+  if (cartridge && cartridge.key(event.key, false) !== "ignored") event.preventDefault();
 }
 
 /** Let go of jump even when the finger leaves the screen first. */
 function onPointerUp() {
-  if (isSnowOn()) snowKey(" ", false);
+  cartridge?.key(" ", false);
 }
 
 export function enterGaming(): void {
@@ -231,7 +279,7 @@ export function enterGaming(): void {
   state.on = true;
   state.at = now();
   state.launchAt = -Infinity;
-  Object.assign(arcade, { game: 0, button: 0, hover: null, playing: -1 });
+  Object.assign(arcade, { game: 0, button: 0, hover: null, playing: -1, loading: "idle" });
   lightsWereOn = areLightsOn();
   if (lightsWereOn) toggleLights();
   flickerNeon();
@@ -239,7 +287,7 @@ export function enterGaming(): void {
   window.addEventListener("keydown", onKeyDown);
   window.addEventListener("keyup", onKeyUp);
   window.addEventListener("pointerup", onPointerUp);
-  window.addEventListener("blur", releaseSnowKeys);
+  window.addEventListener("blur", releaseGameKeys);
   focusPoi("gaming");
   changed();
 }
@@ -257,11 +305,11 @@ export function launchGaming(): void {
 export function exitGaming(): void {
   if (!state.on) return;
   state.on = false;
-  stopSnow();
+  stopGame();
   window.removeEventListener("keydown", onKeyDown);
   window.removeEventListener("keyup", onKeyUp);
   window.removeEventListener("pointerup", onPointerUp);
-  window.removeEventListener("blur", releaseSnowKeys);
+  window.removeEventListener("blur", releaseGameKeys);
   if (lightsWereOn && !areLightsOn()) toggleLights();
   changed();
   if (isGamingShot()) clearFocus();

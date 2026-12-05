@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { Matrix4, Quaternion, Vector3, type Group } from "three";
-import { findEgg } from "../../lib/eggs";
+import { findEgg } from "../../store/eggs";
 import { isReducedMotion } from "../quality";
 import { NOTEBOOK } from "./dimensions";
 import { enterHover, leaveHover, resetHover } from "./hoverCursor";

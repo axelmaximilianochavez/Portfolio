@@ -4,8 +4,7 @@ import { CanvasTexture, SRGBColorSpace } from "three";
 import { isReducedMotion, lite } from "../quality";
 import { LH, LW } from "./arcade";
 import { drawArcade } from "./arcadeView";
-import { MENU_DELAY, gamingLaunchTime, getGamingVersion, isArcadeOn } from "./gaming";
-import { isSnowOn, updateSnow } from "./snowboard/game";
+import { MENU_DELAY, gamingLaunchTime, getCartridge, getGamingVersion, isArcadeOn } from "./gaming";
 
 /**
  * The monitor's picture while the arcade is on: a small canvas of its own
@@ -34,7 +33,8 @@ export function useArcadeTexture(): CanvasTexture {
 
   useFrame((_state, delta) => {
     if (!isArcadeOn()) return;
-    const playing = isSnowOn();
+    const game = getCartridge();
+    const playing = game !== null;
     const changed = getGamingVersion() !== version.current;
     const still = isReducedMotion();
     // With reduced motion the menu only redraws when something changes.
@@ -46,7 +46,7 @@ export function useArcadeTexture(): CanvasTexture {
     sinceDraw.current = 0;
     version.current = getGamingVersion();
 
-    updateSnow();
+    game?.update();
     const t = still ? 10 : gamingLaunchTime() - MENU_DELAY;
     drawArcade(ctx, t, LW * SCALE, LH * SCALE, still);
     texture.needsUpdate = true;

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { AdditiveBlending, CanvasTexture, Color, type Group, type MeshBasicMaterial } from "three";
-import { findEgg, getFoundEggs } from "../../lib/eggs";
+import { findEgg, hasFoundEgg } from "../../store/eggs";
 import { isReducedMotion } from "../quality";
 import { enterGaming, exitGaming, gamingHue, isGaming } from "./gaming";
 import { Gamepad } from "./Gamepad";
@@ -65,7 +65,7 @@ export function DeskGamepad() {
     let jx = 0;
     let jz = 0;
     let jr = 0;
-    if (!still && !hovered.current && !getFoundEggs().includes("gaming")) {
+    if (!still && !hovered.current && !hasFoundEgg("gaming")) {
       const phase = t % RUMBLE_EVERY;
       if (phase < RUMBLE_TIME) {
         const fade = Math.sin((phase / RUMBLE_TIME) * Math.PI);

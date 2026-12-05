@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { Color, MathUtils, type MeshBasicMaterial, type SpotLight } from "three";
-import { findEgg } from "../../lib/eggs";
+import { findEgg } from "../../store/eggs";
 import { isReducedMotion } from "../quality";
 import { BAR, SCREEN } from "./dimensions";
 import { enterHover, leaveHover, resetHover } from "./hoverCursor";

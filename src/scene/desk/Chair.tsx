@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { RoundedBox } from "@react-three/drei";
-import { findEgg } from "../../lib/eggs";
+import { findEgg } from "../../store/eggs";
 import { CHAIR, DESK } from "./dimensions";
 import { enterHover, leaveHover, resetHover } from "./hoverCursor";
 import { spinChair } from "./chairSpin";

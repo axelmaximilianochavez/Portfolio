@@ -1,49 +1,11 @@
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, type ReactNode } from "react";
+import { setLocale, useLocale } from "../store/locale";
 import { I18nContext, type I18n } from "./context";
-import { LOCALES, messages, type Locale } from "./messages";
+import { messages } from "./messages";
 
-const STORAGE_KEY = "locale";
-
-function isLocale(value: string | null): value is Locale {
-  return value !== null && (LOCALES as readonly string[]).includes(value);
-}
-
-/**
- * Initial locale: a previous explicit choice wins over browser preference, since
- * someone who picked a language shouldn't be overridden by their OS settings on
- * the next visit.
- *
- * `navigator.languages` is checked in order and matched on the primary subtag
- * only — "es-419" and "es-MX" should both land on Spanish.
- */
-function detectLocale(): Locale {
-  try {
-    const stored = window.localStorage.getItem(STORAGE_KEY);
-    if (isLocale(stored)) return stored;
-  } catch {
-    // Private browsing can throw on localStorage access; preference detection
-    // isn't worth failing the render over.
-  }
-
-  for (const tag of navigator.languages ?? [navigator.language]) {
-    const primary = tag.split("-")[0]?.toLowerCase();
-    if (isLocale(primary)) return primary;
-  }
-
-  return "en";
-}
-
+/** Gives every page the language and `t`. The choice itself is in store/locale.ts. */
 export function I18nProvider({ children }: { children: ReactNode }) {
-  const [locale, setLocaleState] = useState<Locale>(detectLocale);
-
-  const setLocale = useCallback((next: Locale) => {
-    setLocaleState(next);
-    try {
-      window.localStorage.setItem(STORAGE_KEY, next);
-    } catch {
-      // Non-fatal — the choice just won't survive a reload.
-    }
-  }, []);
+  const locale = useLocale((state) => state.locale);
 
   // `lang` on <html> is not cosmetic: it drives screen-reader pronunciation, the
   // browser's offer to translate, and the `html[lang]` CSS rules that relax
@@ -63,7 +25,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
       setLocale,
       t: (key) => messages[locale][key],
     }),
-    [locale, setLocale],
+    [locale],
   );
 
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;

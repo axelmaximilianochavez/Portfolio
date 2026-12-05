@@ -1,6 +1,7 @@
+import { useArcade } from "../../store/arcade";
 import { GAMES, LAYOUT, LH, LW, TOUCH, type Hit, type Rect } from "./arcade";
 import { drawFlightArt, drawSnowArt } from "./arcadeArt";
-import { getArcade } from "./gaming";
+import { getArcade, getCartridge } from "./gaming";
 import { drawText } from "./pixelFont";
 import {
   BLUE_BOTTOM,
@@ -16,9 +17,7 @@ import {
   wrapText,
   type RGB,
 } from "./pixelUi";
-import { isSnowOn, savedLevel } from "./snowboard/game";
-import { LEVELS } from "./snowboard/levels";
-import { drawSnow } from "./snowboard/view";
+import { LEVELS } from "./snowboard/info";
 
 /**
  * The arcade, drawn like a 90s arcade cabinet: everything goes on a small
@@ -171,7 +170,7 @@ function drawMenu(ctx: CanvasRenderingContext2D, t: number, still: boolean) {
   windowBox(ctx, p);
   drawArt(ctx, game, { x: p.x + 1, y: p.y + 1, w: p.w - 2, h: p.h - 2 }, t);
   drawText(ctx, g.genre, p.x, 144, 1, YELLOW, { shadow: INK });
-  const right = g.id === "snowboard" ? `LEVEL ${savedLevel()}/${LEVELS}` : "1 PLAYER";
+  const right = g.id === "snowboard" ? `LEVEL ${useArcade.getState().snowboardLevel}/${LEVELS}` : "1 PLAYER";
   drawText(ctx, right, p.x + p.w, 144, 1, WHITE, { align: "right", shadow: INK });
   wrapText(g.blurb, Math.floor(p.w / 6))
     .slice(0, 3)
@@ -180,10 +179,20 @@ function drawMenu(ctx: CanvasRenderingContext2D, t: number, still: boolean) {
   drawFooter(ctx, t, TOUCH ? "TAP A GAME, THEN PLAY" : "↑↓←→ MOVE  ENTER OK  ESC EXIT");
 }
 
-/* ------------------------------------------------------------ coming soon */
+/* ------------------------------------------------------------------ card */
 
-function drawComingSoon(ctx: CanvasRenderingContext2D, index: number, t: number, still: boolean) {
+/** The big and small lines on the card screen. */
+const CARD = {
+  soon: ["COMING SOON", "THIS GAME IS ON ITS WAY"],
+  busy: ["LOADING", "GETTING THE GAME READY"],
+  failed: ["NO SIGNAL", "THE GAME COULD NOT LOAD"],
+} as const;
+
+/** A game that is not running: coming soon, still loading, or failed to load. */
+function drawCard(ctx: CanvasRenderingContext2D, index: number, t: number, still: boolean) {
   const blinkOn = still || Math.floor(t / 0.5) % 2 === 0;
+  const { loading } = getArcade();
+  const [big, small] = CARD[loading === "idle" ? "soon" : loading];
 
   // The game's picture across the whole screen, darkened.
   drawArt(ctx, index, { x: 0, y: 0, w: LW, h: LH }, t);
@@ -192,9 +201,9 @@ function drawComingSoon(ctx: CanvasRenderingContext2D, index: number, t: number,
 
   goldText(ctx, GAMES[index].title, LW / 2, 50, "center");
   if (blinkOn) {
-    drawText(ctx, "COMING SOON", LW / 2, 78, 2, YELLOW, { align: "center", outline: INK });
+    drawText(ctx, big, LW / 2, 78, 2, YELLOW, { align: "center", outline: INK });
   }
-  drawText(ctx, "THIS GAME IS ON ITS WAY", LW / 2, 104, 1, WHITE, { align: "center", shadow: INK });
+  drawText(ctx, small, LW / 2, 104, 1, WHITE, { align: "center", shadow: INK });
 
   button(ctx, LAYOUT.back, "◀ BACK", true, isHover(getArcade().hover, "back"));
 
@@ -231,7 +240,7 @@ function drawOpen(ctx: CanvasRenderingContext2D, t: number, w: number, h: number
 }
 
 /**
- * Draws the arcade (menu, a game, or "coming soon") into `out`, which is
+ * Draws the arcade (menu, a game, or a card) into `out`, which is
  * w × h pixels. `t` is seconds since the menu appeared; `still` (reduced
  * motion) stops the menu's motion.
  */
@@ -242,8 +251,9 @@ export function drawArcade(out: CanvasRenderingContext2D, t: number, w: number, 
   const playing = arcade.playing >= 0;
   const since = still ? 10 : playing ? now() - arcade.playAt : t;
 
-  if (isSnowOn()) drawSnow(ctx, still);
-  else if (playing) drawComingSoon(ctx, arcade.playing, since, still);
+  const game = getCartridge();
+  if (game) game.draw(ctx, still);
+  else if (playing) drawCard(ctx, arcade.playing, since, still);
   else drawMenu(ctx, since, still);
 
   out.save();

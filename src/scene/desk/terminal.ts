@@ -3,7 +3,6 @@ import { SOURCE_URL, profiles } from "../../data/links";
 import { projects } from "../../data/projects";
 import { skills } from "../../data/skills";
 import { HOME_EGGS } from "../../lib/eggs";
-import { enterGaming } from "./gaming";
 import { cheer } from "./gesture";
 import { toggleLights } from "./lights";
 import { toggleLofi } from "./lofi";
@@ -202,7 +201,8 @@ const COMMANDS: Record<string, Command> = {
   game: {
     help: "enter gaming mode",
     run: () => {
-      enterGaming();
+      // Loaded on demand, so pages without the desk don't download the arcade.
+      void import("./gaming").then(({ enterGaming }) => enterGaming());
       return [accent("entering gaming mode...")];
     },
   },

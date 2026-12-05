@@ -1,6 +1,7 @@
-import { LH, LW } from "../arcade";
+import { saveSnowboardLevel, useArcade } from "../../../store/arcade";
+import { LH, LW, type InputResult } from "../arcade";
+import { LEVELS } from "./info";
 import {
-  LEVELS,
   PLATFORM,
   ROWS,
   SPIKES,
@@ -48,8 +49,6 @@ const BUFFER = 0.12;
 const HYRAX_SPEED = 22;
 /** How long a hyrax says "AWAWA!". */
 export const SAY_TIME = 1.3;
-
-const SAVE_KEY = "arcade-snowboard-level";
 
 export type Phase = "intro" | "play" | "dead" | "clear" | "onsen" | "ending";
 
@@ -114,33 +113,9 @@ export function getSnow(): SnowState {
   return state;
 }
 
-export function isSnowOn(): boolean {
-  return state.on;
-}
-
 /** Seconds in the current phase. */
 export function phaseTime(): number {
   return state.clock - state.phaseAt;
-}
-
-/* --------------------------------------------------------------- progress */
-
-/** The level to start from: the furthest one reached. */
-export function savedLevel(): number {
-  try {
-    const n = Number(localStorage.getItem(SAVE_KEY));
-    return Number.isInteger(n) && n >= 1 && n <= LEVELS ? n : 1;
-  } catch {
-    return 1;
-  }
-}
-
-function saveLevel(n: number) {
-  try {
-    localStorage.setItem(SAVE_KEY, String(n));
-  } catch {
-    // Private mode: progress just isn't kept.
-  }
 }
 
 /* ------------------------------------------------------------- lifecycle */
@@ -152,7 +127,7 @@ export function startSnow(): void {
   state.lastReal = performance.now() / 1000;
   state.acc = 0;
   Object.assign(state.input, { left: false, right: false, jump: false });
-  loadLevel(savedLevel(), false);
+  loadLevel(useArcade.getState().snowboardLevel, false);
 }
 
 export function stopSnow(): void {
@@ -207,8 +182,6 @@ function loadLevel(n: number, retry: boolean) {
 }
 
 /* ------------------------------------------------------------------ input */
-
-export type InputResult = "quit" | "handled" | "ignored";
 
 function pressJump(down: boolean): InputResult {
   if (!down) {
@@ -451,7 +424,7 @@ function updatePlayer(dt: number) {
   if (level.goalX >= 0 && player.x > level.goalX) {
     setPhase("clear");
     clearSound();
-    if (level.n < LEVELS) saveLevel(level.n + 1);
+    if (level.n < LEVELS) saveSnowboardLevel(level.n + 1);
   }
   if (level.onsenX >= 0 && player.x + player.w > level.onsenX - 20) {
     setPhase("onsen");
@@ -523,7 +496,7 @@ function step(dt: number) {
       updatePlayer(dt);
       if (t > 2) {
         setPhase("ending");
-        saveLevel(1);
+        saveSnowboardLevel(1);
       }
       break;
     case "ending":

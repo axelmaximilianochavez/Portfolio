@@ -14,11 +14,34 @@ export const LH = 200;
 /** Phones get other hints: there is no keyboard. */
 export const TOUCH = typeof window !== "undefined" && window.matchMedia("(pointer: coarse)").matches;
 
+/** What a key or tap did. "quit" means go back to the arcade menu. */
+export type InputResult = "quit" | "handled" | "ignored";
+
+/** What a game gives the arcade, once its bundle has loaded. */
+export type Cartridge = {
+  start(): void;
+  stop(): void;
+  /** Moves the game forward to now. Called before each draw. */
+  update(): void;
+  /** Draws onto the LW × LH pixel screen. */
+  draw(ctx: CanvasRenderingContext2D, still: boolean): void;
+  key(key: string, down: boolean): InputResult;
+  /** A press or release, at fractions (0..1) from the top-left. */
+  pointer(fx: number, fy: number, down: boolean): InputResult;
+  /** Forget held keys, e.g. when the window loses focus. */
+  releaseKeys(): void;
+};
+
 export type Game = {
   id: string;
   title: string;
   genre: string;
   blurb: string;
+  /**
+   * Loads the game. Each game is its own bundle, downloaded only when you
+   * press PLAY. No `load` means "coming soon".
+   */
+  load?: () => Promise<Cartridge>;
 };
 
 /** Snowboarding is playable; Flight shows a "coming soon" screen for now. */
@@ -28,6 +51,7 @@ export const GAMES: readonly Game[] = [
     title: "SNOWBOARDING",
     genre: "ACTION",
     blurb: "Ride 10 levels down the mountain to the onsen. Jump on the hyraxes!",
+    load: () => import("./snowboard/snowboard").then((m) => m.snowboard),
   },
   {
     id: "flight",

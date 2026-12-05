@@ -1,5 +1,5 @@
-import { useSyncExternalStore } from "react";
-import { EGGS, getLatestFind, isHomeEgg, subscribeEggs } from "../lib/eggs";
+import { EGGS, isHomeEgg } from "../lib/eggs";
+import { useEggs } from "../store/eggs";
 import { useI18n } from "../i18n/context";
 
 /**
@@ -10,7 +10,7 @@ import { useI18n } from "../i18n/context";
  */
 export function EggToast() {
   const { t } = useI18n();
-  const latest = useSyncExternalStore(subscribeEggs, getLatestFind, getLatestFind);
+  const latest = useEggs((state) => state.latest);
 
   return (
     <div className="egg-toast-region" role="status" aria-live="polite">

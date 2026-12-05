@@ -10,7 +10,7 @@ import {
   type MeshBasicMaterial,
   type PointLight,
 } from "three";
-import { findEgg } from "../../lib/eggs";
+import { findEgg } from "../../store/eggs";
 import { isReducedMotion, lite } from "../quality";
 import { ROOM, SIGN } from "./dimensions";
 import { enterHover, leaveHover, resetHover } from "./hoverCursor";

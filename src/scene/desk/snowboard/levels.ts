@@ -1,5 +1,6 @@
 import { seededRandom } from "../../../lib/random";
 import type { RGB } from "../pixelUi";
+import { LEVELS } from "./info";
 
 /**
  * The 10 levels of the snowboarding game. Each level is made of small
@@ -11,7 +12,6 @@ import type { RGB } from "../pixelUi";
 export const TILE = 16;
 /** World height in tiles. The ground is the bottom two rows. */
 export const ROWS = 12;
-export const LEVELS = 10;
 
 /** Tile types. */
 export const EMPTY = 0;

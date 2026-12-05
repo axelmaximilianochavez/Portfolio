@@ -1,5 +1,6 @@
-import { useState, useSyncExternalStore } from "react";
-import { EGGS, HOME_EGGS, getFoundEggs, subscribeEggs } from "../lib/eggs";
+import { useState } from "react";
+import { EGGS, HOME_EGGS } from "../lib/eggs";
+import { useEggs } from "../store/eggs";
 import { useI18n } from "../i18n/context";
 import { hasWebGL } from "../scene/quality";
 
@@ -9,7 +10,7 @@ import { hasWebGL } from "../scene/quality";
  */
 export function EggTracker() {
   const { t } = useI18n();
-  const found = useSyncExternalStore(subscribeEggs, getFoundEggs, getFoundEggs);
+  const found = useEggs((state) => state.found);
   const [webgl] = useState(hasWebGL);
 
   if (!webgl) return null;

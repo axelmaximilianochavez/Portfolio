@@ -3,10 +3,10 @@ import { LH, LW, TOUCH } from "../arcade";
 import { drawText } from "../pixelFont";
 import { INK, WHITE, YELLOW, bands, goldText, mix, sparkle, windowBox, type RGB } from "../pixelUi";
 import { QUIT_BOX, SAY_TIME, getSnow, phaseTime, type Hyrax, type SnowState } from "./game";
+import { LEVELS } from "./info";
 import {
   GROUND,
   ICE,
-  LEVELS,
   PLATFORM,
   ROWS,
   SPIKES,
