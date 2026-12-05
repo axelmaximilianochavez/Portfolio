@@ -6,6 +6,7 @@ import { EggToast } from "./components/EggToast";
 import { FocusChip } from "./components/FocusChip";
 import { Nav } from "./components/Nav";
 import { SceneBoundary } from "./components/SceneBoundary";
+import { SceneSkeleton } from "./components/SceneSkeleton";
 import { ScrollToTop } from "./components/ScrollToTop";
 import { SiteFooter } from "./components/SiteFooter";
 import { TerminalInput } from "./components/TerminalInput";
@@ -37,6 +38,7 @@ export default function App() {
           <Scene />
         </Suspense>
       </SceneBoundary>
+      <SceneSkeleton />
       <div className="nav-scrim" aria-hidden="true" />
       <Nav />
       <ScrollToTop />

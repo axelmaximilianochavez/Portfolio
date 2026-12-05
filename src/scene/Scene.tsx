@@ -3,6 +3,7 @@ import { PerformanceMonitor } from "@react-three/drei";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { AgXToneMapping, NoToneMapping } from "three";
 import { ScenePoster } from "@/components/ScenePoster";
+import { markSceneShown } from "@/store/scene";
 import { Experience } from "./Experience";
 import { IdleThrottle } from "./IdleThrottle";
 import { PostFX } from "./PostFX";
@@ -81,7 +82,12 @@ export function Scene() {
         <Suspense fallback={null}>
           <Experience />
           {!lite && <PostFX />}
-          <FirstFrame onReady={() => setReady(true)} />
+          <FirstFrame
+            onReady={() => {
+              setReady(true);
+              markSceneShown();
+            }}
+          />
         </Suspense>
       </Canvas>
     </div>

@@ -1,4 +1,5 @@
 import { Component, type ReactNode } from "react";
+import { markSceneShown } from "@/store/scene";
 import { ScenePoster } from "./ScenePoster";
 
 /**
@@ -10,6 +11,11 @@ export class SceneBoundary extends Component<{ children: ReactNode }, { failed: 
 
   static getDerivedStateFromError() {
     return { failed: true };
+  }
+
+  // The poster is on screen now, so the loading skeleton can go.
+  componentDidCatch() {
+    markSceneShown();
   }
 
   render() {

@@ -154,7 +154,15 @@ export function useReducedMotion(): boolean {
  * (blocklisted driver, a hardened profile, some corporate builds) would render a
  * silently blank rectangle instead, so the check has to be explicit.
  */
+let webglSupport: boolean | undefined;
+
 export function hasWebGL(): boolean {
+  // The answer can't change during a visit, so probe only once.
+  webglSupport ??= probeWebGL();
+  return webglSupport;
+}
+
+function probeWebGL(): boolean {
   if (typeof document === "undefined") return false;
 
   try {

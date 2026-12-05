@@ -88,6 +88,7 @@ const en = {
   "focus.exit": "Esc to return",
   "poster.alt":
     "A dark 3D workspace: a developer at an ultrawide monitor showing code, with snowboards and mechanical keyboards on the wall behind.",
+  "scene.loading": "Loading the 3D desk",
 
   "hero.title": "I build ideas, end to end.",
   "hero.subtitle":
@@ -239,6 +240,7 @@ const es: Dictionary = {
   "focus.exit": "Esc para volver",
   "poster.alt":
     "Un espacio de trabajo 3D oscuro: una persona frente a un monitor ultrapanorámico con código, y detrás tablas de snowboard y teclados mecánicos.",
+  "scene.loading": "Cargando el escritorio 3D",
 
   "hero.title": "Construyo ideas, de principio a fin.",
   "hero.subtitle":
@@ -380,6 +382,7 @@ const ja: Dictionary = {
   "focus.exit": "Esc で戻る",
   "poster.alt":
     "暗い 3D の作業空間。コードを表示したウルトワイドモニターに向かう人物と、壁のスノーボードと自作キーボード。",
+  "scene.loading": "3D デスクを読み込み中",
 
   "hero.title": "アイデアを、最後まで作り切る。",
   "hero.subtitle":
