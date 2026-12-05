@@ -13,9 +13,13 @@ import { lookAtPointer, usePointerTracking } from "./pointer";
 import { typingEnvelope } from "./typingSound";
 import modelUrl from "./models/developer.glb?url&no-inline";
 
+// The file uses neither. Meshopt would start a WebAssembly decoder, which the CSP blocks.
+const NO_DRACO = false;
+const NO_MESHOPT = false;
+
 /** The Meshy character (CC BY 4.0), rigged in code. */
 function MeshDeveloper() {
-  const { scene } = useGLTF(modelUrl);
+  const { scene } = useGLTF(modelUrl, NO_DRACO, NO_MESHOPT);
   const rig = useMemo(() => {
     let source: Mesh | undefined;
     scene.traverse((node) => {
@@ -62,7 +66,7 @@ function MeshDeveloper() {
   );
 }
 
-useGLTF.preload(modelUrl);
+useGLTF.preload(modelUrl, NO_DRACO, NO_MESHOPT);
 
 /** Shows the fallback if the model fails to load, instead of breaking the scene. */
 class ModelBoundary extends Component<{ fallback: ReactNode; children: ReactNode }, { failed: boolean }> {
