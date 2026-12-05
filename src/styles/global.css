@@ -1753,6 +1753,157 @@ html[data-scene-focus] .nav-scrim {
   background: color-mix(in oklab, var(--accent) 24%, transparent);
 }
 
+/* ---------------------------------------------------- Gaming on touch */
+
+/* Buttons to play on a phone or tablet (GameButtons.tsx), over the game.
+   White edge and arrow, dark see-through fill: visible on snow and on night sky. */
+.game-buttons {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 18;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 0 max(1.25rem, env(safe-area-inset-right)) max(1.25rem, env(safe-area-inset-bottom))
+    max(1.25rem, env(safe-area-inset-left));
+  pointer-events: none;
+}
+
+.game-buttons__pad {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.game-button {
+  display: grid;
+  place-items: center;
+  width: 4rem;
+  height: 4rem;
+  padding: 0;
+  border: 2px solid rgb(255 255 255 / 0.85);
+  border-radius: 1rem;
+  background: rgb(13 13 19 / 0.35);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.35);
+  color: #fff;
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 80ms ease,
+    color 80ms ease,
+    scale 80ms ease;
+}
+
+.game-button--big {
+  width: 5rem;
+  height: 5rem;
+  border-radius: 50%;
+}
+
+.game-button[data-down="true"] {
+  background: #fff;
+  color: #0d0d13;
+  scale: 0.94;
+}
+
+.game-button svg {
+  width: 55%;
+  height: 55%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Sideways, the monitor fills the screen and the nav would cover the game's
+   top bar (score and the quit X). The focus chip is still the way out. */
+@media (orientation: landscape) {
+  html[data-gaming-touch] .nav,
+  html[data-gaming-touch] .nav-scrim {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+/* "Turn your screen sideways" (GamingTouch.tsx). Only while the screen is upright.
+   Below the focus chip, so its exit button still works. */
+.rotate-hint {
+  display: none;
+}
+
+@media (orientation: portrait) {
+  .rotate-hint {
+    position: fixed;
+    inset: 0;
+    z-index: 19;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    padding: 2rem;
+    background: color-mix(in oklab, #0d0d13 96%, transparent);
+    text-align: center;
+  }
+
+  /* Played upright anyway: the monitor sits mid-screen, so lift the buttons over the chip. */
+  .game-buttons {
+    bottom: 5.5rem;
+  }
+}
+
+.rotate-hint__phone {
+  width: 2.75rem;
+  height: 4.5rem;
+  margin-bottom: 1.25rem;
+  border: 3px solid var(--accent);
+  border-radius: 0.6rem;
+  animation: rotate-hint 2.4s ease-in-out infinite;
+}
+
+.rotate-hint__title {
+  margin: 0;
+  color: var(--fg);
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+.rotate-hint__text {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.rotate-hint__skip {
+  margin-top: 1rem;
+  padding: 0.5rem 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+@keyframes rotate-hint {
+  0%,
+  20% {
+    rotate: 0deg;
+  }
+  45%,
+  75% {
+    rotate: -90deg;
+  }
+  100% {
+    rotate: 0deg;
+  }
+}
+
 /* ------------------------------------------------------------ Preferences */
 
 @media (prefers-reduced-motion: reduce) {

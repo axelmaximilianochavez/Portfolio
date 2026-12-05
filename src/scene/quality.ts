@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { TOUCH } from "@/lib/device";
 
 /**
  * Render quality and motion preferences.
@@ -35,7 +36,7 @@ function detect(): Tier {
 
   // Phones and tablets. iOS reports no deviceMemory, so the checks below
   // miss iPhones; a touch-first screen is the reliable sign.
-  if (window.matchMedia?.("(pointer: coarse)").matches) return "low";
+  if (TOUCH) return "low";
 
   // Non-standard but widely shipped on Chrome/Android, and the single most
   // reliable indicator of a cheap device. Reported in GiB, rounded down.

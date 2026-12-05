@@ -1,5 +1,5 @@
+import { TOUCH } from "@/lib/device";
 import { lite } from "@/scene/quality";
-import { TOUCH } from "./arcade";
 import { INTRO_TIME, LOADING, POWER_ON, gamingHue } from "./gaming";
 
 /**

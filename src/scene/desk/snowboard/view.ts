@@ -1,5 +1,6 @@
+import { TOUCH } from "@/lib/device";
 import { seededRandom } from "@/lib/random";
-import { LH, LW, TOUCH } from "@/scene/desk/arcade";
+import { LH, LW } from "@/scene/desk/arcade";
 import { drawText } from "@/scene/desk/pixelFont";
 import { INK, WHITE, YELLOW, bands, goldText, mix, sparkle, windowBox, type RGB } from "@/scene/desk/pixelUi";
 import { QUIT_BOX, SAY_TIME, getSnow, phaseTime, type Hyrax, type SnowState } from "./game";
@@ -301,12 +302,10 @@ function drawOverlay(ctx: CanvasRenderingContext2D, s: SnowState, still: boolean
     card(ctx, 56, 84);
     goldText(ctx, `LEVEL ${s.level.n}`, LW / 2, 64, "center");
     drawText(ctx, s.level.name, LW / 2, 86, 1, WHITE, { align: "center", shadow: INK });
-    drawText(ctx, TOUCH ? "TAP TO JUMP" : "SPACE JUMP", LW / 2, 102, 1, YELLOW, { align: "center", shadow: INK });
-    drawText(ctx, TOUCH ? "LAND ON HYRAXES!" : "→ FAST  ← SLOW", LW / 2, 112, 1, "#c8d0ff", {
-      align: "center",
-      shadow: INK,
-    });
-    if (!TOUCH) drawText(ctx, "LAND ON HYRAXES!", LW / 2, 122, 1, "#c8d0ff", { align: "center", shadow: INK });
+    // Touch screens get ← → ↑ buttons (components/GameButtons.tsx).
+    drawText(ctx, TOUCH ? "TAP OR ↑ TO JUMP" : "SPACE JUMP", LW / 2, 102, 1, YELLOW, { align: "center", shadow: INK });
+    drawText(ctx, "→ FAST  ← SLOW", LW / 2, 112, 1, "#c8d0ff", { align: "center", shadow: INK });
+    drawText(ctx, "LAND ON HYRAXES!", LW / 2, 122, 1, "#c8d0ff", { align: "center", shadow: INK });
   } else if (s.phase === "clear" && t > 0.4) {
     card(ctx, 60, 64);
     goldText(ctx, "LEVEL CLEAR!", LW / 2, 68, "center");

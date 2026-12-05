@@ -4,6 +4,7 @@ import { CommandPalette } from "./components/CommandPalette";
 import { DocumentMeta } from "./components/DocumentMeta";
 import { EggToast } from "./components/EggToast";
 import { FocusChip } from "./components/FocusChip";
+import { GamingTouch } from "./components/GamingTouch";
 import { Nav } from "./components/Nav";
 import { SceneBoundary } from "./components/SceneBoundary";
 import { SceneSkeleton } from "./components/SceneSkeleton";
@@ -57,6 +58,7 @@ export default function App() {
       <SiteFooter />
 
       <FocusChip />
+      <GamingTouch />
       <EggToast />
       <TerminalInput />
       <CommandPalette />

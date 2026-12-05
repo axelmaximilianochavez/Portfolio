@@ -89,6 +89,12 @@ const en = {
   "poster.alt":
     "A dark 3D workspace: a developer at an ultrawide monitor showing code, with snowboards and mechanical keyboards on the wall behind.",
   "scene.loading": "Loading the 3D desk",
+  "game.left": "Left",
+  "game.right": "Right",
+  "game.jump": "Jump",
+  "game.rotate": "Turn your screen sideways",
+  "game.rotateWhy": "The game plays best in landscape.",
+  "game.rotateSkip": "Play like this",
 
   "hero.title": "I build ideas, end to end.",
   "hero.subtitle":
@@ -241,6 +247,12 @@ const es: Dictionary = {
   "poster.alt":
     "Un espacio de trabajo 3D oscuro: una persona frente a un monitor ultrapanorámico con código, y detrás tablas de snowboard y teclados mecánicos.",
   "scene.loading": "Cargando el escritorio 3D",
+  "game.left": "Izquierda",
+  "game.right": "Derecha",
+  "game.jump": "Saltar",
+  "game.rotate": "Gira tu pantalla",
+  "game.rotateWhy": "El juego se ve mejor en horizontal.",
+  "game.rotateSkip": "Jugar así",
 
   "hero.title": "Construyo ideas, de principio a fin.",
   "hero.subtitle":
@@ -383,6 +395,12 @@ const ja: Dictionary = {
   "poster.alt":
     "暗い 3D の作業空間。コードを表示したウルトワイドモニターに向かう人物と、壁のスノーボードと自作キーボード。",
   "scene.loading": "3D デスクを読み込み中",
+  "game.left": "左",
+  "game.right": "右",
+  "game.jump": "ジャンプ",
+  "game.rotate": "画面を横向きにしてください",
+  "game.rotateWhy": "ゲームは横向きで遊ぶのがおすすめです。",
+  "game.rotateSkip": "このまま遊ぶ",
 
   "hero.title": "アイデアを、最後まで作り切る。",
   "hero.subtitle":

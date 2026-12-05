@@ -2,6 +2,7 @@ import { clearFocus, focusPoi, getFocus, subscribeFocus } from "@/scene/cameraFo
 import { isReducedMotion } from "@/scene/quality";
 import { GAMES, hitTest, sameHit, type Cartridge, type Game, type Hit } from "./arcade";
 import { getAudio, resume } from "./audio";
+import { leaveLandscape, turnLandscape } from "./landscape";
 import { areLightsOn, toggleLights } from "./lights";
 import { flickerNeon } from "./neon";
 
@@ -197,6 +198,11 @@ function backToMenu(): void {
   changed();
 }
 
+/** A touch button (left, right, jump) pressed or let go, sent to the game as a key. */
+export function pressGameKey(key: string, down: boolean): void {
+  if (cartridge?.key(key, down) === "quit") backToMenu();
+}
+
 /** A press or release on the screen while a game runs (texture coordinates). */
 export function pointerGamingScreen(u: number, v: number, down: boolean): void {
   if (!state.on || !cartridge) return;
@@ -308,6 +314,7 @@ export function enterGaming(): void {
   window.addEventListener("keyup", onKeyUp);
   window.addEventListener("pointerup", onPointerUp);
   window.addEventListener("blur", releaseGameKeys);
+  void turnLandscape();
   focusPoi("gaming");
   changed();
 }
@@ -330,6 +337,7 @@ export function exitGaming(): void {
   window.removeEventListener("keyup", onKeyUp);
   window.removeEventListener("pointerup", onPointerUp);
   window.removeEventListener("blur", releaseGameKeys);
+  leaveLandscape();
   if (lightsWereOn && !areLightsOn()) toggleLights();
   changed();
   if (isGamingShot()) clearFocus();

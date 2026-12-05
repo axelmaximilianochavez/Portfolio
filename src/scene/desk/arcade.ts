@@ -11,9 +11,6 @@
 export const LW = 480;
 export const LH = 200;
 
-/** Phones get other hints: there is no keyboard. */
-export const TOUCH = typeof window !== "undefined" && window.matchMedia("(pointer: coarse)").matches;
-
 /** What a key or tap did. "quit" means go back to the arcade menu. */
 export type InputResult = "quit" | "handled" | "ignored";
 
