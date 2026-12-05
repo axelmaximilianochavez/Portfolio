@@ -29,9 +29,25 @@ export function subscribeGesture(listener: () => void): () => void {
   return () => listeners.delete(listener);
 }
 
+let cheerTimer = 0;
+
+function setTarget(value: 0 | 1): void {
+  gesture.target = value;
+  for (const listener of listeners) listener();
+}
+
 /** Returns the new state, so a caller can reflect it without a second source. */
 export function toggleThumbsUp(): boolean {
-  gesture.target = gesture.target === 1 ? 0 : 1;
-  for (const listener of listeners) listener();
+  // A manual toggle wins over a running cheer.
+  window.clearTimeout(cheerTimer);
+  setTarget(gesture.target === 1 ? 0 : 1);
   return gesture.target === 1;
+}
+
+/** Thumbs up for a moment, then back to typing. An arm already up stays up. */
+export function cheer(ms = 4000): void {
+  if (gesture.target === 1) return;
+  setTarget(1);
+  window.clearTimeout(cheerTimer);
+  cheerTimer = window.setTimeout(() => setTarget(0), ms);
 }

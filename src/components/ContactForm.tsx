@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useI18n } from "../i18n/context";
+import { cheer } from "../scene/desk/gesture";
 
 /**
  * Confirmation, which TAKES FOCUS when it appears.
@@ -115,6 +116,8 @@ export function ContactForm() {
       });
       if (!response.ok) throw new Error(String(response.status));
       setStatus("sent");
+      // The developer at the desk says thanks.
+      cheer();
       setValues({ name: "", email: "", message: "" });
       setTouched({});
     } catch {
