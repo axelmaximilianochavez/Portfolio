@@ -95,7 +95,7 @@ export type CaseStudy = {
 
 /**
  * All six roles. A fact that is not known is left out, not guessed, so some
- * roles have no `period` or `decisions`.
+ * roles have no `decisions`. Periods follow the resume.
  *
  * When editing:
  * 1. `summary` is only used in search results and link previews
@@ -110,8 +110,8 @@ export const experience: Position[] = [
     city: { en: "Tokyo", es: "Tokio", ja: "東京" },
     country: { en: "Japan", es: "Japón", ja: "日本" },
     current: true,
+    period: "Jan 2026 – Present",
     accent: "#6ee7ff",
-    /* No `period` until the exact start month is added. The "current" badge shows instead. */
     stack: [
       "TypeScript",
       "React",
@@ -208,6 +208,7 @@ export const experience: Position[] = [
     title: "Senior Frontend / Full Stack Developer",
     city: { en: "Tokyo", es: "Tokio", ja: "東京" },
     country: { en: "Japan", es: "Japón", ja: "日本" },
+    period: "Jan 2025 – Jan 2026",
     accent: "#a8b4ff",
     stack: [
       "TypeScript",
@@ -430,6 +431,8 @@ export const experience: Position[] = [
     title: "Full Stack Developer",
     city: { en: "Santiago", ja: "サンティアゴ" },
     country: { en: "Chile", ja: "チリ" },
+    // Client project through AMARIS Consulting; the resume gives one range for AMARIS.
+    period: "Aug 2019 – Feb 2021",
     accent: "#8ee0a8",
     /*
      * TypeScript leads because it is the fact that spans both halves — one language
@@ -490,6 +493,8 @@ export const experience: Position[] = [
     title: "Full Stack Developer",
     city: { en: "Santiago", ja: "サンティアゴ" },
     country: { en: "Chile", ja: "チリ" },
+    // Client project through AMARIS Consulting, same range as Banco Consorcio.
+    period: "Aug 2019 – Feb 2021",
     accent: "#ffc46e",
     /*
      * Technologies only. Jenkins earns its place because it is where the build and
@@ -545,6 +550,8 @@ export const experience: Position[] = [
     title: "Full Stack Developer",
     city: { en: "Vancouver", ja: "バンクーバー" },
     country: { en: "Canada", es: "Canadá", ja: "カナダ" },
+    // Client project through PBRV Consulting.
+    period: "Mar 2018 – Jun 2019",
     accent: "#c4b5fd",
     stack: ["Angular", "Laravel", "MySQL"],
     summary: {
