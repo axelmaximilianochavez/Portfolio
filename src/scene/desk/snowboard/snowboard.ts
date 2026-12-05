@@ -1,4 +1,4 @@
-import type { Cartridge } from "../arcade";
+import type { Cartridge } from "@/scene/desk/arcade";
 import { releaseSnowKeys, snowKey, snowPointer, startSnow, stopSnow, updateSnow } from "./game";
 import { drawSnow } from "./view";
 

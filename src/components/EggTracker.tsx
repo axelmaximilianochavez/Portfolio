@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { EGGS, HOME_EGGS } from "../lib/eggs";
-import { useEggs } from "../store/eggs";
-import { useI18n } from "../i18n/context";
-import { hasWebGL } from "../scene/quality";
+import { EGGS, HOME_EGGS } from "@/lib/eggs";
+import { useEggs } from "@/store/eggs";
+import { useI18n } from "@/i18n/context";
+import { hasWebGL } from "@/scene/quality";
 
 /**
  * The easter egg card in the hero: how many clickable things you have found.

@@ -2,7 +2,7 @@ import { useRef } from "react";
 import { RoundedBox } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import { MathUtils, type Group } from "three";
-import { isReducedMotion } from "../quality";
+import { isReducedMotion } from "@/scene/quality";
 import { DESK, SPEAKERS } from "./dimensions";
 import { getLofiLevel } from "./lofi";
 

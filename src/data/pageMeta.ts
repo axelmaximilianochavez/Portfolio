@@ -1,3 +1,4 @@
+// Relative on purpose: vite.config.ts loads this file, before the @ alias exists.
 import { pick, type Locale, type Localized } from "../i18n/messages.ts";
 import { experience } from "./experience.ts";
 import { projects } from "./projects.ts";

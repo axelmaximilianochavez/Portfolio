@@ -1,6 +1,6 @@
 import { useEffect, useSyncExternalStore } from "react";
-import { useI18n } from "../i18n/context";
-import { clearFocus, getFocus, subscribeFocus } from "../scene/cameraFocus";
+import { useI18n } from "@/i18n/context";
+import { clearFocus, getFocus, subscribeFocus } from "@/scene/cameraFocus";
 
 /**
  * The bar that appears while the camera is parked on a point of interest.

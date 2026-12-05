@@ -1,8 +1,8 @@
 import { useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import type { Group } from "three";
-import { isReducedMotion } from "../quality";
-import { markShadowsDirty } from "../shadowUpdates";
+import { isReducedMotion } from "@/scene/quality";
+import { markShadowsDirty } from "@/scene/shadowUpdates";
 import { Chair } from "./Chair";
 import { CHAIR } from "./dimensions";
 import { Developer } from "./Developer";

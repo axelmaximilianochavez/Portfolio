@@ -1,4 +1,4 @@
-import { useArcade } from "../../store/arcade";
+import { useArcade } from "@/store/arcade";
 import { GAMES, LAYOUT, LH, LW, TOUCH, type Hit, type Rect } from "./arcade";
 import { drawFlightArt, drawSnowArt } from "./arcadeArt";
 import { FILL_TIME, getArcade, getCartridge } from "./gaming";

@@ -1,6 +1,6 @@
 import { useEffect, useMemo } from "react";
 import { CanvasTexture, SRGBColorSpace } from "three";
-import { useFocusable } from "../useFocusable";
+import { useFocusable } from "@/scene/useFocusable";
 import { BADGE } from "./dimensions";
 
 /**

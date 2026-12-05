@@ -1,8 +1,8 @@
 import { useEffect, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { Color, type Group, type Mesh, type MeshBasicMaterial, type PointLight } from "three";
-import { findEgg } from "../../store/eggs";
-import { isReducedMotion, lite } from "../quality";
+import { findEgg } from "@/store/eggs";
+import { isReducedMotion, lite } from "@/scene/quality";
 import { DESK, PC } from "./dimensions";
 import { enterHover, leaveHover, resetHover } from "./hoverCursor";
 import { isGaming } from "./gaming";

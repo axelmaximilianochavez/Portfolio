@@ -1,10 +1,10 @@
 import { Link } from "react-router";
-import { Flag } from "../components/Flag";
-import { EggTracker } from "../components/EggTracker";
-import { CONTACT_EMAIL, experience } from "../data/experience";
-import { projects } from "../data/projects";
-import { useI18n } from "../i18n/context";
-import { pick } from "../i18n/messages";
+import { Flag } from "@/components/Flag";
+import { EggTracker } from "@/components/EggTracker";
+import { CONTACT_EMAIL, experience } from "@/data/experience";
+import { projects } from "@/data/projects";
+import { useI18n } from "@/i18n/context";
+import { pick } from "@/i18n/messages";
 
 export default function Home() {
   const { t, locale } = useI18n();

@@ -8,8 +8,8 @@ import {
   type PointsMaterial,
 } from "three";
 import { DESK, ROOM } from "./dimensions";
-import { lite, useReducedMotion } from "../quality";
-import { seededRandom } from "../../lib/random";
+import { lite, useReducedMotion } from "@/scene/quality";
+import { seededRandom } from "@/lib/random";
 
 /** Soft round dot, so points are not drawn as squares. */
 function dotTexture() {

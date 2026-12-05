@@ -1,5 +1,5 @@
 import { PLANE } from "./dimensions";
-import { useFocusable } from "../useFocusable";
+import { useFocusable } from "@/scene/useFocusable";
 
 const WHITE = "#eceae4";
 const METAL = "#9aa1ad";

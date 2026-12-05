@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { Color, type MeshBasicMaterial } from "three";
-import { findEgg } from "../../store/eggs";
-import { clearFocus, focusPoi } from "../cameraFocus";
+import { findEgg } from "@/store/eggs";
+import { clearFocus, focusPoi } from "@/scene/cameraFocus";
 import { SCREEN } from "./dimensions";
 import { hoverGamingScreen, isArcadeOn, isGaming, pointerGamingScreen, pressGamingScreen } from "./gaming";
 import { enterHover, leaveHover, resetHover } from "./hoverCursor";

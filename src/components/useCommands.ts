@@ -1,14 +1,14 @@
 import { useMemo, useSyncExternalStore } from "react";
 import { useNavigate } from "react-router";
-import { CONTACT_EMAIL, experience } from "../data/experience";
-import { SOURCE_URL } from "../data/links";
-import { projects } from "../data/projects";
-import { useI18n } from "../i18n/context";
-import { LOCALES, LOCALE_LABELS, pick } from "../i18n/messages";
-import { POIS, clearFocus, focusPoi } from "../scene/cameraFocus";
-import { isThumbsUp, subscribeGesture, toggleThumbsUp } from "../scene/desk/gesture";
-import { isLofiPlaying, subscribeLofi, toggleLofi } from "../scene/desk/lofi";
-import { playTypingBurst } from "../scene/desk/typingSound";
+import { CONTACT_EMAIL, experience } from "@/data/experience";
+import { SOURCE_URL } from "@/data/links";
+import { projects } from "@/data/projects";
+import { useI18n } from "@/i18n/context";
+import { LOCALES, LOCALE_LABELS, pick } from "@/i18n/messages";
+import { POIS, clearFocus, focusPoi } from "@/scene/cameraFocus";
+import { isThumbsUp, subscribeGesture, toggleThumbsUp } from "@/scene/desk/gesture";
+import { isLofiPlaying, subscribeLofi, toggleLofi } from "@/scene/desk/lofi";
+import { playTypingBurst } from "@/scene/desk/typingSound";
 
 export type Command = {
   id: string;

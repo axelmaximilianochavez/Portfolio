@@ -1,4 +1,4 @@
-import { getAudio, resume } from "../audio";
+import { getAudio, resume } from "@/scene/desk/audio";
 import voiceUrl from "./awawa.m4a?url&no-inline";
 
 /**

@@ -1,5 +1,5 @@
-import { clearFocus, focusPoi, getFocus, subscribeFocus } from "../cameraFocus";
-import { isReducedMotion } from "../quality";
+import { clearFocus, focusPoi, getFocus, subscribeFocus } from "@/scene/cameraFocus";
+import { isReducedMotion } from "@/scene/quality";
 import { GAMES, hitTest, sameHit, type Cartridge, type Game, type Hit } from "./arcade";
 import { getAudio, resume } from "./audio";
 import { areLightsOn, toggleLights } from "./lights";

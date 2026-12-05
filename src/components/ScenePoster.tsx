@@ -1,4 +1,4 @@
-import { useI18n } from "../i18n/context";
+import { useI18n } from "@/i18n/context";
 
 /**
  * Shown in place of the canvas when WebGL isn't available.

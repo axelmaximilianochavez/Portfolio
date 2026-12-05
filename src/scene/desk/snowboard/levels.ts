@@ -1,5 +1,5 @@
-import { seededRandom } from "../../../lib/random";
-import type { RGB } from "../pixelUi";
+import { seededRandom } from "@/lib/random";
+import type { RGB } from "@/scene/desk/pixelUi";
 import { LEVELS } from "./info";
 
 /**

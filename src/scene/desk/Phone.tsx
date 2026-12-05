@@ -1,4 +1,4 @@
-import { useFocusable } from "../useFocusable";
+import { useFocusable } from "@/scene/useFocusable";
 import { PHONE } from "./dimensions";
 import { PhoneShell } from "./PhoneShell";
 import { usePhoneTexture } from "./usePhoneTexture";

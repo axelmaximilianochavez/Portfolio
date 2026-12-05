@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { ContactForm } from "../components/ContactForm";
-import { CONTACT_EMAIL } from "../data/experience";
-import { profiles } from "../data/links";
-import { useI18n } from "../i18n/context";
+import { ContactForm } from "@/components/ContactForm";
+import { CONTACT_EMAIL } from "@/data/experience";
+import { profiles } from "@/data/links";
+import { useI18n } from "@/i18n/context";
 
 /**
  * Contact page.

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { useI18n } from "../i18n/context";
-import { cheer } from "../scene/desk/gesture";
+import { useI18n } from "@/i18n/context";
+import { cheer } from "@/scene/desk/gesture";
 
 /**
  * Confirmation, which TAKES FOCUS when it appears.

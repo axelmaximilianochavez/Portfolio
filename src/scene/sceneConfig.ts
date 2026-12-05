@@ -1,7 +1,7 @@
 import { useLocation } from "react-router";
-import { findPosition } from "../data/experience";
-import { cleanPath } from "../data/pageMeta";
-import { findProject } from "../data/projects";
+import { findPosition } from "@/data/experience";
+import { cleanPath } from "@/data/pageMeta";
+import { findProject } from "@/data/projects";
 
 /**
  * What the scene should look like for a given route. The scene damps toward

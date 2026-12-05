@@ -1,5 +1,5 @@
 import type { Rect } from "./arcade";
-import { seededRandom } from "../../lib/random";
+import { seededRandom } from "@/lib/random";
 
 /**
  * Small moving pictures for the arcade menu, one per game. Drawn inside `r`

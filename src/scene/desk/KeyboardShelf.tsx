@@ -1,7 +1,7 @@
 import { useEffect, useMemo } from "react";
 import { RoundedBox } from "@react-three/drei";
 import { CanvasTexture, RepeatWrapping, SRGBColorSpace } from "three";
-import { lite } from "../quality";
+import { lite } from "@/scene/quality";
 import { KB_SHELF, ROOM } from "./dimensions";
 import { Gamepad } from "./Gamepad";
 

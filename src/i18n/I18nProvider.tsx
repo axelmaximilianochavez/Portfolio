@@ -1,5 +1,5 @@
 import { useEffect, useMemo, type ReactNode } from "react";
-import { setLocale, useLocale } from "../store/locale";
+import { setLocale, useLocale } from "@/store/locale";
 import { I18nContext, type I18n } from "./context";
 import { messages } from "./messages";
 

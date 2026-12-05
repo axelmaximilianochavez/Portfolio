@@ -1,5 +1,5 @@
-import { useI18n } from "../i18n/context";
-import { LOCALES, LOCALE_LABELS, LOCALE_NAMES } from "../i18n/messages";
+import { useI18n } from "@/i18n/context";
+import { LOCALES, LOCALE_LABELS, LOCALE_NAMES } from "@/i18n/messages";
 
 /**
  * Language switcher in the nav.

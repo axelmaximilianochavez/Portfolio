@@ -2,8 +2,8 @@ import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { AdditiveBlending, Color, type Group, type PointLight } from "three";
 import { BLADE } from "./dimensions";
-import { lite, useReducedMotion } from "../quality";
-import { useFocusable } from "../useFocusable";
+import { lite, useReducedMotion } from "@/scene/quality";
+import { useFocusable } from "@/scene/useFocusable";
 
 const GOLD = "#ffa91a";
 const DARK = "#2b2f36";

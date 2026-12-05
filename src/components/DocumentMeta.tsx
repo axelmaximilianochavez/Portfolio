@@ -1,8 +1,8 @@
 import { useEffect } from "react";
 import { useLocation } from "react-router";
-import { cleanPath, metaForPath, resolveMeta } from "../data/pageMeta";
-import { useI18n } from "../i18n/context";
-import { messages } from "../i18n/messages";
+import { cleanPath, metaForPath, resolveMeta } from "@/data/pageMeta";
+import { useI18n } from "@/i18n/context";
+import { messages } from "@/i18n/messages";
 
 /**
  * Keeps the document's metadata in step with the route AND the locale.

@@ -2,7 +2,7 @@ import { Suspense, useRef, useState } from "react";
 import { PerformanceMonitor } from "@react-three/drei";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { AgXToneMapping, NoToneMapping } from "three";
-import { ScenePoster } from "../components/ScenePoster";
+import { ScenePoster } from "@/components/ScenePoster";
 import { Experience } from "./Experience";
 import { IdleThrottle } from "./IdleThrottle";
 import { PostFX } from "./PostFX";

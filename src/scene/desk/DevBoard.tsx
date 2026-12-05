@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { CatmullRomCurve3, Color, TubeGeometry, Vector3 } from "three";
 import { PI_BOARD } from "./dimensions";
-import { useFocusable } from "../useFocusable";
+import { useFocusable } from "@/scene/useFocusable";
 
 /**
  * A single-board computer with a CAN interface board stacked on top, wired toward

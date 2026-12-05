@@ -1,5 +1,5 @@
-import { SOURCE_URL } from "../data/links";
-import { useI18n } from "../i18n/context";
+import { SOURCE_URL } from "@/data/links";
+import { useI18n } from "@/i18n/context";
 
 /** Small line under every page, with a link to this site's code. */
 export function SiteFooter() {

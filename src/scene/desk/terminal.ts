@@ -1,8 +1,8 @@
-import { CONTACT_EMAIL, experience } from "../../data/experience";
-import { SOURCE_URL, profiles } from "../../data/links";
-import { projects } from "../../data/projects";
-import { skills } from "../../data/skills";
-import { HOME_EGGS } from "../../lib/eggs";
+import { CONTACT_EMAIL, experience } from "@/data/experience";
+import { SOURCE_URL, profiles } from "@/data/links";
+import { projects } from "@/data/projects";
+import { skills } from "@/data/skills";
+import { HOME_EGGS } from "@/lib/eggs";
 import { cheer } from "./gesture";
 import { toggleLights } from "./lights";
 import { toggleLofi } from "./lofi";

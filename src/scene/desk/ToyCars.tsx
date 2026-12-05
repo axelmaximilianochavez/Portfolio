@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { ExtrudeGeometry, Shape, type BufferGeometry } from "three";
 import { CARS } from "./dimensions";
-import { useFocusable } from "../useFocusable";
+import { useFocusable } from "@/scene/useFocusable";
 
 /**
  * Two die-cast toys on the desk: a low sports coupe and a boxy 4×4.

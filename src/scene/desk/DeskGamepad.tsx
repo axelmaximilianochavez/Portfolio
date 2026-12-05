@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { AdditiveBlending, CanvasTexture, Color, type Group, type MeshBasicMaterial } from "three";
-import { findEgg, hasFoundEgg } from "../../store/eggs";
-import { isReducedMotion } from "../quality";
+import { findEgg, hasFoundEgg } from "@/store/eggs";
+import { isReducedMotion } from "@/scene/quality";
 import { enterGaming, exitGaming, gamingHue, isGaming } from "./gaming";
 import { Gamepad } from "./Gamepad";
 import { enterHover, leaveHover, resetHover } from "./hoverCursor";

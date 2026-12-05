@@ -1,5 +1,5 @@
 import { Link, NavLink } from "react-router";
-import { useI18n } from "../i18n/context";
+import { useI18n } from "@/i18n/context";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { PaletteButton } from "./PaletteButton";
 

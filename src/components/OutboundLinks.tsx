@@ -1,6 +1,6 @@
-import type { PositionLink } from "../data/experience";
-import { useI18n } from "../i18n/context";
-import { pick } from "../i18n/messages";
+import type { PositionLink } from "@/data/experience";
+import { useI18n } from "@/i18n/context";
+import { pick } from "@/i18n/messages";
 
 /**
  * "See it" links on the detail pages (experience and projects).

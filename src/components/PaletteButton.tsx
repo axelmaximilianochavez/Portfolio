@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useI18n } from "../i18n/context";
+import { useI18n } from "@/i18n/context";
 import { palette } from "./paletteStore";
 
 /**

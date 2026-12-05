@@ -1,4 +1,4 @@
-import type { TranslationKey } from "../i18n/messages.ts";
+import type { TranslationKey } from "@/i18n/messages.ts";
 
 /**
  * The skills list from the CV, grouped.

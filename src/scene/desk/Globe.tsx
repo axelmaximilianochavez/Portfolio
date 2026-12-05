@@ -3,8 +3,8 @@ import { useFrame } from "@react-three/fiber";
 import { CanvasTexture, SRGBColorSpace, type Mesh } from "three";
 import { GLOBE } from "./dimensions";
 import { LAND, ROUTE_CITIES, type LonLat } from "./world";
-import { lite, useReducedMotion } from "../quality";
-import { useFocusable } from "../useFocusable";
+import { lite, useReducedMotion } from "@/scene/quality";
+import { useFocusable } from "@/scene/useFocusable";
 
 const BRASS = "#b8974f";
 /** Ring around the ball, a little bigger than it. */

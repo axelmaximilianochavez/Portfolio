@@ -10,8 +10,8 @@ import {
   type Mesh,
 } from "three";
 import { HOLO } from "./dimensions";
-import { lite, useReducedMotion } from "../quality";
-import { useFocusable } from "../useFocusable";
+import { lite, useReducedMotion } from "@/scene/quality";
+import { useFocusable } from "@/scene/useFocusable";
 
 /** Deep blue for the see-through parts, so they tint instead of turning white. */
 const SHELL = "#1f6fe0";

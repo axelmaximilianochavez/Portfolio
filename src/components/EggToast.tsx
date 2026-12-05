@@ -1,6 +1,6 @@
-import { EGGS, isHomeEgg } from "../lib/eggs";
-import { useEggs } from "../store/eggs";
-import { useI18n } from "../i18n/context";
+import { EGGS, isHomeEgg } from "@/lib/eggs";
+import { useEggs } from "@/store/eggs";
+import { useI18n } from "@/i18n/context";
 
 /**
  * A short message when an easter egg is found, on any page.

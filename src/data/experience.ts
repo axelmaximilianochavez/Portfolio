@@ -1,3 +1,4 @@
+// Relative on purpose: vite.config.ts loads this file, before the @ alias exists.
 import type { Localized } from "../i18n/messages.ts";
 
 export type Position = {

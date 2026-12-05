@@ -4,7 +4,7 @@ import { Color } from "three";
 import { MOUSE } from "./dimensions";
 import { enterHover, leaveHover, resetHover } from "./hoverCursor";
 import { toggleLofi } from "./lofi";
-import { findEgg } from "../../store/eggs";
+import { findEgg } from "@/store/eggs";
 
 const SHELL = "#1a1c21";
 

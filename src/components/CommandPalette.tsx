@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useI18n } from "../i18n/context";
-import { fuzzyScore } from "../lib/fuzzy";
+import { useI18n } from "@/i18n/context";
+import { fuzzyScore } from "@/lib/fuzzy";
 import { palette, usePaletteOpen } from "./paletteStore";
 import { useCommands, type Command } from "./useCommands";
 

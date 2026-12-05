@@ -1,4 +1,4 @@
-import { seededRandom } from "../../lib/random";
+import { seededRandom } from "@/lib/random";
 
 /**
  * Holocron Archive's view, for the right pane of the monitor on that

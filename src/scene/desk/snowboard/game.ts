@@ -1,5 +1,5 @@
-import { saveSnowboardLevel, useArcade } from "../../../store/arcade";
-import { LH, LW, type InputResult } from "../arcade";
+import { saveSnowboardLevel, useArcade } from "@/store/arcade";
+import { LH, LW, type InputResult } from "@/scene/desk/arcade";
 import { LEVELS } from "./info";
 import {
   PLATFORM,

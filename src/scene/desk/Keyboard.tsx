@@ -3,7 +3,7 @@ import { Matrix4, type InstancedMesh } from "three";
 import { KEYBOARD } from "./dimensions";
 import { enterHover, leaveHover, resetHover } from "./hoverCursor";
 import { playTypingBurst } from "./typingSound";
-import { findEgg } from "../../store/eggs";
+import { findEgg } from "@/store/eggs";
 
 /**
  * Full-size layout, built as clusters rather than one uniform grid.

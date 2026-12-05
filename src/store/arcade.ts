@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import * as z from "zod/mini";
-import { LEVELS } from "../scene/desk/snowboard/info";
+import { LEVELS } from "@/scene/desk/snowboard/info";
 import { savedAs } from "./storage";
 
 type ArcadeState = {

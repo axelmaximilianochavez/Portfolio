@@ -1,4 +1,4 @@
-import { isReducedMotion } from "../quality";
+import { isReducedMotion } from "@/scene/quality";
 import { cheer } from "./gesture";
 
 /**

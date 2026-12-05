@@ -1,9 +1,9 @@
 import { Link, useParams } from "react-router";
-import { Flag } from "../components/Flag";
-import { OutboundLinks } from "../components/OutboundLinks";
-import { findPosition } from "../data/experience";
-import { useI18n } from "../i18n/context";
-import { pick } from "../i18n/messages";
+import { Flag } from "@/components/Flag";
+import { OutboundLinks } from "@/components/OutboundLinks";
+import { findPosition } from "@/data/experience";
+import { useI18n } from "@/i18n/context";
+import { pick } from "@/i18n/messages";
 import NotFound from "./NotFound";
 
 /**

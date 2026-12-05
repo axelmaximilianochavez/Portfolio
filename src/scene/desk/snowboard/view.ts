@@ -1,7 +1,7 @@
-import { seededRandom } from "../../../lib/random";
-import { LH, LW, TOUCH } from "../arcade";
-import { drawText } from "../pixelFont";
-import { INK, WHITE, YELLOW, bands, goldText, mix, sparkle, windowBox, type RGB } from "../pixelUi";
+import { seededRandom } from "@/lib/random";
+import { LH, LW, TOUCH } from "@/scene/desk/arcade";
+import { drawText } from "@/scene/desk/pixelFont";
+import { INK, WHITE, YELLOW, bands, goldText, mix, sparkle, windowBox, type RGB } from "@/scene/desk/pixelUi";
 import { QUIT_BOX, SAY_TIME, getSnow, phaseTime, type Hyrax, type SnowState } from "./game";
 import { LEVELS } from "./info";
 import {

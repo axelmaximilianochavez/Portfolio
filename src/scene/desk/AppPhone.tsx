@@ -1,8 +1,8 @@
 import { APP_PHONE, PHONE } from "./dimensions";
 import { PhoneShell } from "./PhoneShell";
 import { useAppIconTexture } from "./useAppIconTexture";
-import { useFocusable } from "../useFocusable";
-import type { PoiId } from "../cameraFocus";
+import { useFocusable } from "@/scene/useFocusable";
+import type { PoiId } from "@/scene/cameraFocus";
 
 type AppPhoneProps = {
   accent: string;

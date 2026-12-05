@@ -1,5 +1,5 @@
 import { useEffect, useRef, useSyncExternalStore } from "react";
-import { clearFocus, getFocus, subscribeFocus } from "../scene/cameraFocus";
+import { clearFocus, getFocus, subscribeFocus } from "@/scene/cameraFocus";
 import {
   browseHistory,
   closeTerminal,
@@ -9,8 +9,8 @@ import {
   setTerminalInput,
   submitTerminal,
   subscribeTerminal,
-} from "../scene/desk/terminal";
-import { playKeystroke } from "../scene/desk/typingSound";
+} from "@/scene/desk/terminal";
+import { playKeystroke } from "@/scene/desk/typingSound";
 
 /**
  * The keyboard side of the monitor's terminal.

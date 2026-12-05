@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { CanvasTexture, SRGBColorSpace } from "three";
-import { isReducedMotion, lite } from "../quality";
+import { isReducedMotion, lite } from "@/scene/quality";
 import { drawGame } from "./gameView";
 import { gamingLaunchTime, gamingTime, getGamingVersion, isArcadeOn, isGaming } from "./gaming";
 import { drawGaming } from "./gamingView";

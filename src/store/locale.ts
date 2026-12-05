@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import * as z from "zod/mini";
-import { LOCALES, type Locale } from "../i18n/messages";
+import { LOCALES, type Locale } from "@/i18n/messages";
 import { savedAs } from "./storage";
 
 type LocaleState = { locale: Locale };

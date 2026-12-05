@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import * as z from "zod/mini";
-import { EGGS, type EggId } from "../lib/eggs";
+import { EGGS, type EggId } from "@/lib/eggs";
 import { savedAs } from "./storage";
 
 /** The latest find, for the toast. A new object each time, so React sees the change. */
