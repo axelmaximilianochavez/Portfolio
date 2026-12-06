@@ -253,6 +253,10 @@ export class DeveloperRig {
     this.mesh.castShadow = true;
     // The bind-pose bounds don't follow the bones; skip culling (it's always on screen).
     this.mesh.frustumCulled = false;
+    // three still wants a sphere to sort draws. Give it the bind-pose one, or it
+    // moves every vertex through the bones on the CPU to make one (slow first frame).
+    geometry.computeBoundingSphere();
+    if (geometry.boundingSphere) this.mesh.boundingSphere = geometry.boundingSphere;
 
     for (const s of [1, -1] as const) {
       this.arms.set(s, this.limb([`upper${s}`, `fore${s}`, `hand${s}`], (dir) => dir.clone().cross(FWD), new Vector3(-s, 0, 0)));

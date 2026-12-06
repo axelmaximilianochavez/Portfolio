@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { RoundedBox } from "@react-three/drei";
+import { RoundedBox } from "./RoundedBox";
 import { Color } from "three";
 import { MOUSE } from "./dimensions";
 import { enterHover, leaveHover, resetHover } from "./hoverCursor";

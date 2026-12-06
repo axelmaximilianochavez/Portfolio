@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { memo, useRef } from "react";
 import { Environment, Lightformer } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import { MathUtils, type AmbientLight, type DirectionalLight, type Group } from "three";
@@ -18,8 +18,11 @@ import { lights } from "./desk/lights";
  * the monitor and the desk lamp are the light sources that matter, and the
  * scene only reads as "a desk at night" if the ambient stays low enough for
  * the screen spill to dominate.
+ *
+ * `onBuilt` is called once the whole desk is mounted (it is built in steps).
+ * memo: state changes in Scene (ready, idle) don't need to re-render the room.
  */
-export function Experience() {
+export const Experience = memo(function Experience({ onBuilt }: { onBuilt: () => void }) {
   const target = useSceneTarget();
   const scroll = useScrollViewports();
   const group = useRef<Group>(null);
@@ -108,7 +111,7 @@ export function Experience() {
       <Rig />
 
       <group ref={group}>
-        <Workspace accent={target.accent} label={target.label} slug={target.slug} />
+        <Workspace accent={target.accent} label={target.label} slug={target.slug} onBuilt={onBuilt} />
       </group>
 
       {/* Very dim room light. Enough to keep the desk's far edges from going
@@ -149,4 +152,4 @@ export function Experience() {
       </Environment>
     </>
   );
-}
+});

@@ -1,4 +1,4 @@
-import { RoundedBox } from "@react-three/drei";
+import { RoundedBox } from "./RoundedBox";
 import { Color, type Texture } from "three";
 import { PHONE } from "./dimensions";
 
@@ -9,10 +9,9 @@ import { PHONE } from "./dimensions";
  * Extracted at the second use rather than copy-pasted, since the fiddly parts are
  * the ones worth having in exactly one place:
  *
- * `radius` must stay under half the smallest dimension. The body is 8mm thick, so
- * anything above 0.004 makes RoundedBox return a deformed lump instead of a rounded
- * box — that silently produced a shiny blob which swallowed the screen the first
- * time, and it's the third time this project has hit the same constraint.
+ * `radius` must stay under half the smallest dimension (the body is 8mm thick).
+ * drei's RoundedBox turned a bigger radius into a shiny blob that swallowed the
+ * screen. Our RoundedBox caps it, so it can't break, but keep it small anyway.
  *
  * The screen is `MeshBasicMaterial`, which ignores lights. A display should: the
  * room is dark and a lit material would go grey along with it. The colour

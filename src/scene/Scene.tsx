@@ -1,7 +1,7 @@
-import { lazy, Suspense, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { PerformanceMonitor } from "@react-three/drei";
-import { Canvas, useFrame } from "@react-three/fiber";
-import { AgXToneMapping, NoToneMapping } from "three";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { AgXToneMapping, NoToneMapping, type Mesh } from "three";
 import { ScenePoster } from "@/components/ScenePoster";
 import { markSceneShown } from "@/store/scene";
 import { Experience } from "./Experience";
@@ -17,6 +17,37 @@ const loadPostFX = () => import("./PostFX").then((m) => ({ default: m.PostFX }))
 // Start the download now, not when React reaches it after the rest of the scene.
 if (!lite) void loadPostFX();
 const PostFX = lazy(loadPostFX);
+
+/**
+ * Gets the scene ready to draw, then calls onDone. compileAsync lets the GPU
+ * driver compile shaders in the background (KHR_parallel_shader_compile), so the
+ * page stays responsive instead of freezing on the first frame.
+ */
+function WarmUp({ onDone }: { onDone: () => void }) {
+  const gl = useThree((state) => state.gl);
+  const scene = useThree((state) => state.scene);
+  const camera = useThree((state) => state.camera);
+
+  useEffect(() => {
+    let live = true;
+    // three makes these on the first draw. Do it now, so the first frame is shorter.
+    scene.traverse((object) => {
+      const geometry = (object as Mesh).geometry;
+      if (geometry && !geometry.boundingSphere) geometry.computeBoundingSphere();
+    });
+    // If it fails, still draw: three then compiles on the first frame, as before.
+    gl.compileAsync(scene, camera)
+      .catch(() => {})
+      .then(() => {
+        if (live) onDone();
+      });
+    return () => {
+      live = false;
+    };
+  }, [gl, scene, camera, onDone]);
+
+  return null;
+}
 
 /** Calls onReady once the first frame is on screen, for the fade-in. */
 function FirstFrame({ onReady }: { onReady: () => void }) {
@@ -35,6 +66,12 @@ export function Scene() {
   // not free, and the answer cannot change within a page load.
   const [supported] = useState(hasWebGL);
   const [ready, setReady] = useState(false);
+  /** Every part of the desk is mounted. */
+  const [built, setBuilt] = useState(false);
+  /** Shaders are compiled, so frames can start. */
+  const [warm, setWarm] = useState(false);
+  const onBuilt = useCallback(() => setBuilt(true), []);
+  const onWarm = useCallback(() => setWarm(true), []);
   /** False while the visitor is idle and IdleThrottle runs at a lower rate. */
   const [active, setActive] = useState(true);
 
@@ -43,9 +80,11 @@ export function Scene() {
   return (
     <div className="scene" data-ready={ready}>
       <Canvas
-        // Frames are requested by IdleThrottle: full rate while the visitor
+        // No frames until the desk is built and its shaders are compiled: a frame
+        // in between would compile shaders on the main thread, for a half-built room.
+        // Then frames are requested by IdleThrottle: full rate while the visitor
         // interacts, 30 fps while they read.
-        frameloop="demand"
+        frameloop={warm ? "demand" : "never"}
         // Follows the live tier: dropping the pixel ratio is the single biggest
         // lever on fill rate, and unlike shadows it's safe to change at runtime.
         dpr={dprFor(tier)}
@@ -88,8 +127,9 @@ export function Scene() {
         {!lite && <ShadowThrottle />}
 
         <Suspense fallback={null}>
-          <Experience />
+          <Experience onBuilt={onBuilt} />
           {!lite && <PostFX />}
+          {built && !warm && <WarmUp onDone={onWarm} />}
           <FirstFrame
             onReady={() => {
               setReady(true);

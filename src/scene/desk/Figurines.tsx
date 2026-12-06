@@ -1,4 +1,4 @@
-import { RoundedBox } from "@react-three/drei";
+import { RoundedBox } from "./RoundedBox";
 import { HELMET } from "./dimensions";
 
 const SUIT = "#101216";

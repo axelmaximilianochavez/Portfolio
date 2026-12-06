@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { RoundedBox } from "@react-three/drei";
+import { RoundedBox } from "./RoundedBox";
 import { findEgg } from "@/store/eggs";
 import { CHAIR, DESK } from "./dimensions";
 import { enterHover, leaveHover, resetHover } from "./hoverCursor";

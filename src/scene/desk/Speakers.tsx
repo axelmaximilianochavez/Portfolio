@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { RoundedBox } from "@react-three/drei";
+import { RoundedBox } from "./RoundedBox";
 import { useFrame } from "@react-three/fiber";
 import { MathUtils, type Group } from "three";
 import { isReducedMotion } from "@/scene/quality";

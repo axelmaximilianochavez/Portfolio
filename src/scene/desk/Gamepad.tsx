@@ -1,4 +1,4 @@
-import { RoundedBox } from "@react-three/drei";
+import { RoundedBox } from "./RoundedBox";
 
 /** Console-style gamepad: body, two grips, sticks, d-pad. */
 export function Gamepad({

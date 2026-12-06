@@ -1,5 +1,5 @@
 import { useMemo, useRef } from "react";
-import { RoundedBox } from "@react-three/drei";
+import { RoundedBox } from "./RoundedBox";
 import { useFrame } from "@react-three/fiber";
 import { MathUtils, Quaternion, Vector3, type Group } from "three";
 import { PERSON } from "./dimensions";

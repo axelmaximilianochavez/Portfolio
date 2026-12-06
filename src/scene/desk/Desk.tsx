@@ -1,4 +1,4 @@
-import { RoundedBox } from "@react-three/drei";
+import { RoundedBox } from "./RoundedBox";
 import { DESK, KEYPAD } from "./dimensions";
 
 const TOP = "#3b322b";
