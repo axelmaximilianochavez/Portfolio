@@ -32,21 +32,21 @@ export type PageMeta = { title: Localized; description: Localized };
 const STATIC_ROUTES: Record<string, PageMeta> = {
   "/": {
     title: {
-      en: "Axel Chavez — Portfolio",
-      es: "Axel Chavez — Portafolio",
-      ja: "Axel Chavez — ポートフォリオ",
+      en: "Axel Chavez | Portfolio",
+      es: "Axel Chavez | Portafolio",
+      ja: "Axel Chavez | ポートフォリオ",
     },
     description: {
-      en: "Full stack engineer in Tokyo. TypeScript from schema to shader — this desk included.",
-      es: "Ingeniero full stack en Tokio. TypeScript del esquema al shader — este escritorio incluido.",
+      en: "Full stack engineer in Tokyo. TypeScript from schema to shader, this desk included.",
+      es: "Ingeniero full stack en Tokio. TypeScript del esquema al shader, este escritorio incluido.",
       ja: "東京在住のフルスタックエンジニア。スキーマからシェーダーまで TypeScript で。",
     },
   },
   "/about": {
     title: {
-      en: "About — Axel Chavez",
-      es: "Sobre mí — Axel Chavez",
-      ja: "プロフィール — Axel Chavez",
+      en: "About | Axel Chavez",
+      es: "Sobre mí | Axel Chavez",
+      ja: "プロフィール | Axel Chavez",
     },
     description: {
       en: "Full stack engineer, mostly TypeScript, with a bias toward the visual layer: editors, tools and real-time work that has to stay responsive.",
@@ -56,9 +56,9 @@ const STATIC_ROUTES: Record<string, PageMeta> = {
   },
   "/contact": {
     title: {
-      en: "Contact — Axel Chavez",
-      es: "Contacto — Axel Chavez",
-      ja: "お問い合わせ — Axel Chavez",
+      en: "Contact | Axel Chavez",
+      es: "Contacto | Axel Chavez",
+      ja: "お問い合わせ | Axel Chavez",
     },
     description: {
       en: "Open to full stack roles in Tokyo or remote. Email, or send a message from the site.",
@@ -86,7 +86,7 @@ function workMeta(slug: string): PageMeta | null {
    * cannot be the part that gets truncated away. The role still reaches search
    * through the description, which has ~155 characters to play with.
    */
-  const title = `${post.company} — Axel Chavez`;
+  const title = `${post.company} | Axel Chavez`;
 
   return {
     title: { en: title, es: title, ja: title },
@@ -99,7 +99,7 @@ function projectMeta(slug: string): PageMeta | null {
   const project = projects.find((p) => p.slug === slug);
   if (!project) return null;
 
-  const title = `${project.name} — Axel Chavez`;
+  const title = `${project.name} | Axel Chavez`;
   return {
     title: { en: title, es: title, ja: title },
     description: project.summary,

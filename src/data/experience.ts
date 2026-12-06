@@ -112,7 +112,7 @@ export const experience: Position[] = [
     country: { en: "Japan", es: "Japón", ja: "日本" },
     current: true,
     period: "Jan 2026 – Present",
-    accent: "#6ee7ff",
+    accent: "#ffb454",
     stack: [
       "TypeScript",
       "React",
@@ -131,7 +131,7 @@ export const experience: Position[] = [
     },
     body: [
       {
-        en: "Eight months of full stack work: a MySQL version upgrade checked connection by connection before anything moved, observability built on the backend with OpenTelemetry reporting into GCP, the frontend build replaced, and a new management tool — Kirari — where I work as project leader. I also run the daily meetings for the office.",
+        en: "Eight months of full stack work: a MySQL version upgrade checked connection by connection before anything moved, observability built on the backend with OpenTelemetry reporting into GCP, the frontend build replaced, and a new management tool, Kirari, where I work as project leader. I also run the daily meetings for the office.",
       },
     ],
     caseStudy: {
@@ -155,7 +155,7 @@ export const experience: Position[] = [
             en: "Auditing every backend connection and query first, and deciding from that whether the MySQL upgrade could go ahead.",
           },
           rejected: {
-            en: "Upgrading and dealing with whatever broke. Far faster to start, and it makes production the place you find out — on the one component with nothing underneath it to catch the fall.",
+            en: "Upgrading and dealing with whatever broke. Far faster to start, and it makes production the place you find out, on the one component with nothing underneath it to catch the fall.",
           },
         },
         {
@@ -171,7 +171,7 @@ export const experience: Position[] = [
             en: "Replacing webpack with Vite.",
           },
           rejected: {
-            en: "Keeping a build configuration that already worked. No risk today — and it charges every developer on the team a few minutes of waiting every time they save a file.",
+            en: "Keeping a build configuration that already worked. No risk today, but it charges every developer on the team a few minutes of waiting every time they save a file.",
           },
         },
       ],
@@ -231,12 +231,12 @@ export const experience: Position[] = [
     },
     body: [
       {
-        en: "Telemetry for racing: the data a car produces over a session, and the tools engineers read it with. I built the layer between the core services and the screen — an Express and TypeScript backend-for-frontend querying a time-series database and handing the client JSON already shaped for what it is about to draw — and the interfaces on the other end of it, including a desktop application for calibrating engines and sensors. What comes out of it feeds decisions about how the car is set up and how the race is run.",
+        en: "Telemetry for racing: the data a car produces over a session, and the tools engineers read it with. I built the layer between the core services and the screen (an Express and TypeScript backend-for-frontend querying a time-series database and handing the client JSON already shaped for what it is about to draw) and the interfaces on the other end of it, including a desktop application for calibrating engines and sensors. What comes out of it feeds decisions about how the car is set up and how the race is run.",
       },
     ],
     caseStudy: {
       context: {
-        en: "A racing session produces far more data than anyone can read directly: hundreds of thousands of samples per channel, arriving from the car's ECU and its DDU output. The engineers looking at it are deciding how to configure the car, so this tooling is not a dashboard — it is the instrument those decisions get made with.",
+        en: "A racing session produces far more data than anyone can read directly: hundreds of thousands of samples per channel, arriving from the car's ECU and its DDU output. The engineers looking at it are deciding how to configure the car, so this tooling is not a dashboard. It is the instrument those decisions get made with.",
       },
       role: {
         en: "The whole path between the services and the screen. On the server: an Express and TypeScript BFF holding the backend-to-backend connections to the core services and the queries against the time-series database, so the client receives JSON shaped for the thing it is about to render rather than raw rows to sort out itself. On the client: the React and TypeScript interfaces that read it, including a calibration application built in Electron with Recoil over a Python and FastAPI backend.",
@@ -258,7 +258,7 @@ export const experience: Position[] = [
             en: "A backend-for-frontend between the client and the core services, shaping the JSON on the server side.",
           },
           rejected: {
-            en: "Letting the frontend call the core services and assemble the shape itself. Fewer moving parts — and it puts the cost of stitching and trimming telemetry on the least powerful machine in the chain, across the slowest link in it.",
+            en: "Letting the frontend call the core services and assemble the shape itself. Fewer moving parts, but it puts the cost of stitching and trimming telemetry on the least powerful machine in the chain, across the slowest link in it.",
           },
         },
         {
@@ -266,7 +266,7 @@ export const experience: Position[] = [
             en: "Infinite scrolling across the full 800,000 rows, rendering only what is on screen.",
           },
           rejected: {
-            en: "Paging the table. Considerably simpler, and it breaks the one thing an engineer actually does with a session — scan continuously through it looking for the moment something changed.",
+            en: "Paging the table. Considerably simpler, and it breaks the one thing an engineer actually does with a session: scan continuously through it looking for the moment something changed.",
           },
         },
         {
@@ -286,7 +286,7 @@ export const experience: Position[] = [
           en: "A calibration tool for engine and sensor setup: real-time ECU metrics synchronised over WebSocket, MCAP encoded from DDU output and read through FlatBuffers, channels replayed as video, a map drawn from speed and geolocation, and user configuration persisted across the applications.",
         },
         {
-          en: "The telemetry it surfaces is what car configuration and race decisions are made from — which is the reason any of the performance work above matters.",
+          en: "The telemetry it surfaces is what car configuration and race decisions are made from, which is the reason any of the performance work above matters.",
         },
       ],
     },
@@ -346,7 +346,7 @@ export const experience: Position[] = [
     },
     body: [
       {
-        en: "Four years on Rakuten's payment surfaces, under PCI DSS throughout: PayVault.js, the SDK that loads on the client's own checkout page; the internal tools business teams use to operate credit card products; and the older frontends that needed to become React and TypeScript. The range of the work is the point — it runs from a browser bundle's byte count, through an OAuth 2.0 sign-on service, to computer vision on a phone camera.",
+        en: "Four years on Rakuten's payment surfaces, under PCI DSS throughout: PayVault.js, the SDK that loads on the client's own checkout page; the internal tools business teams use to operate credit card products; and the older frontends that needed to become React and TypeScript. The range of the work is the point: it runs from a browser bundle's byte count, through an OAuth 2.0 sign-on service, to computer vision on a phone camera.",
       },
     ],
     caseStudy: {
@@ -354,26 +354,26 @@ export const experience: Position[] = [
         en: "The payment products had accumulated the shape you would expect at that size: every application with its own login, frontends predating TypeScript, and a credit card cron system that only a developer could change. All of it inside PCI DSS scope, which settles what you may do with card data before any other question gets asked.",
       },
       role: {
-        en: "Full stack, and it widened over four years. I started on PayVault.js — cutting its client-side load time with code splitting, breaking up oversized functions and shrinking the webpack build — and built out its Cypress end-to-end and regression suites so that a release had something to fail against before production rather than after. Then I proposed folding every application's separate login into one project, was made project lead on the strength of that proposal, and built the service from scratch on OAuth 2.0 with MFA. Alongside it: planning and running the migration of the older frontends to React with TypeScript, a Node and React tool for the business teams, moving every Jenkins job to AWS CodeBuild, and presenting the JavaScript stack choices to the department. The last project was Card Scan — card capture by camera in a WebView across the checkout pages, built with OpenCV, React Native and Android Studio in Kotlin.",
+        en: "Full stack, and it widened over four years. I started on PayVault.js: I cut its client-side load time with code splitting, broke up oversized functions, shrank the webpack build, and built out its Cypress end-to-end and regression suites so that a release had something to fail against before production rather than after. Then I proposed folding every application's separate login into one project, was made project lead on the strength of that proposal, and built the service from scratch on OAuth 2.0 with MFA. Alongside it: planning and running the migration of the older frontends to React with TypeScript, a Node and React tool for the business teams, moving every Jenkins job to AWS CodeBuild, and presenting the JavaScript stack choices to the department. The last project was Card Scan: card capture by camera in a WebView across the checkout pages, built with OpenCV, React Native and Android Studio in Kotlin.",
       },
       constraints: [
         {
-          en: "PCI DSS applied to real credit card information the whole time. It fixes what may be stored, logged and transmitted — including by the tooling and the logs, not only by the payment path itself.",
+          en: "PCI DSS applied to real credit card information the whole time. It fixes what may be stored, logged and transmitted, including by the tooling and the logs, not only by the payment path itself.",
         },
         {
           en: "PayVault.js loads on someone else's checkout page. Its weight is spent from the client's page budget rather than ours, and a regression in it breaks a payment on a site we do not control.",
         },
         {
-          en: "The final project needed skills the team did not have yet — OpenCV, React Native, Android Studio, Kotlin — so learning them was part of delivering it rather than preparation for it.",
+          en: "The final project needed skills the team did not have yet (OpenCV, React Native, Android Studio, Kotlin), so learning them was part of delivering it rather than preparation for it.",
         },
       ],
       decisions: [
         {
           chose: {
-            en: "One sign-on service for every application, on OAuth 2.0 with MFA — proposed rather than assigned.",
+            en: "One sign-on service for every application, on OAuth 2.0 with MFA, proposed rather than assigned.",
           },
           rejected: {
-            en: "Leaving each application with the login it already had. Cheaper for every individual team, and it makes each of them a separate place for the same account to be compromised — and a separate place to add MFA later.",
+            en: "Leaving each application with the login it already had. Cheaper for every individual team, and it makes each of them a separate place for the same account to be compromised, and a separate place to add MFA later.",
           },
         },
         {
@@ -381,7 +381,7 @@ export const experience: Position[] = [
             en: "TypeScript for the migrated frontends, so the endpoint and validation contracts between frontend and backend are written down somewhere a compiler checks them.",
           },
           rejected: {
-            en: "Migrating to React and staying in JavaScript. Faster, and it leaves those contracts in documentation and in the heads of whoever wrote the endpoint — which holds until that person changes team.",
+            en: "Migrating to React and staying in JavaScript. Faster, and it leaves those contracts in documentation and in the heads of whoever wrote the endpoint, which holds until that person changes team.",
           },
         },
         {
@@ -389,7 +389,7 @@ export const experience: Position[] = [
             en: "Handing the business team calendars and schedules they operate themselves, so the credit card crons stopped being a developer's errand.",
           },
           rejected: {
-            en: "Continuing to take each schedule change as a request into the development queue. Less to build, and a permanent tax on both teams — one waiting, one interrupted.",
+            en: "Continuing to take each schedule change as a request into the development queue. Less to build, and a permanent tax on both teams: one waiting, one interrupted.",
           },
         },
       ],
@@ -398,7 +398,7 @@ export const experience: Position[] = [
           en: "The business team's tool came in at least 60% faster for the work it replaced, and routine credit card schedule changes stopped needing a developer at all.",
         },
         {
-          en: "Single sign-on shipped from scratch on OAuth 2.0 with MFA — and the proposal behind it is what moved me from building the applications to leading the project.",
+          en: "Single sign-on shipped from scratch on OAuth 2.0 with MFA, and the proposal behind it is what moved me from building the applications to leading the project.",
         },
         {
           en: "Every Jenkins job moved to AWS CodeBuild, and the older frontends came out the other side of the migration in React and TypeScript.",
@@ -447,13 +447,13 @@ export const experience: Position[] = [
      */
     stack: ["TypeScript", "Vue.js", "Vuetify", "NestJS", "AWS", "SonarQube"],
     summary: {
-      en: "Bank-switching flow for Consorcio — a customer arriving from another bank picks the products they want, current account to insurance, and applies for them in one pass.",
+      en: "Bank-switching flow for Consorcio: a customer arriving from another bank picks the products they want, current account to insurance, and applies for them in one pass.",
       es: "Flujo de portabilidad para Consorcio: quien llega desde otro banco elige los productos que quiere, de cuenta corriente a seguros, y los solicita de una vez.",
       ja: "コンソルシオ銀行の口座切り替え（ポータビリティ）フロー。他行から移る顧客が、当座預金から保険まで必要な商品を選び、まとめて申し込めます。",
     },
     body: [
       {
-        en: "Consorcio needed the arrival path for customers coming from another bank: choose what you want — a current account, a savings account, one of several insurance products — and apply for all of it in a single pass rather than one form at a time. Vue.js with Vuetify on the front, NestJS on the back, TypeScript on both sides of it, running on AWS from Figma designs.",
+        en: "Consorcio needed the arrival path for customers coming from another bank: choose what you want (a current account, a savings account, one of several insurance products) and apply for all of it in a single pass rather than one form at a time. Vue.js with Vuetify on the front, NestJS on the back, TypeScript on both sides of it, running on AWS from Figma designs.",
       },
     ],
     caseStudy: {
@@ -461,11 +461,11 @@ export const experience: Position[] = [
         en: "Someone switching banks has already made the decision; every additional form after that point is a chance to abandon it. The job was to take a customer from wanting to move to having applied for several products at once, without the process feeling like several processes.",
       },
       role: {
-        en: "I led the team. In practice that was two jobs: the technical one — sharing what I knew, and working through the deployment process with both the frontend and backend developers rather than leaving it to whoever hit it first — and representing the work in planning alongside the product owner and the scrum master. Learning technology the project needed and bringing it back to the team was part of it.",
+        en: "I led the team. In practice that was two jobs. The technical one was sharing what I knew, and working through the deployment process with both the frontend and backend developers rather than leaving it to whoever hit it first. The other was representing the work in planning alongside the product owner and the scrum master. Learning technology the project needed and bringing it back to the team was part of it.",
       },
       constraints: [
         {
-          en: "Several products in one flow — current account, savings, insurance — each with its own application rules, all of it presented to the customer as a single decision.",
+          en: "Several products in one flow (current account, savings, insurance), each with its own application rules, all of it presented to the customer as a single decision.",
         },
         {
           en: "Frontend and backend both had to reach production, and the deployment path was something people needed walking through rather than something that ran itself.",
@@ -514,18 +514,18 @@ export const experience: Position[] = [
       "Jenkins",
     ],
     summary: {
-      en: "Booking platform for corporate ground transport — Spring Boot microservices behind an Angular app, each one token-protected and held to JUnit and SonarQube coverage.",
+      en: "Booking platform for corporate ground transport: Spring Boot microservices behind an Angular app, each one token-protected and held to JUnit and SonarQube coverage.",
       es: "Plataforma de reservas de transporte corporativo: microservicios en Spring Boot detrás de una app Angular, cada uno protegido por token y con cobertura exigida en JUnit y SonarQube.",
       ja: "法人向け送迎サービスの予約プラットフォーム。Angular の画面の背後に Spring Boot のマイクロサービス群を構築し、各サービスをトークンで保護、JUnit と SonarQube のカバレッジで担保しました。",
     },
     body: [
       {
-        en: "Sodexo runs a ground transport service — professional drivers taking people to meetings and to the airport, where the point of the product is that the ride is simply there. This is the platform behind it: an Angular frontend over a set of Spring Boot microservices and an Oracle database.",
+        en: "Sodexo runs a ground transport service: professional drivers taking people to meetings and to the airport, where the point of the product is that the ride is simply there. This is the platform behind it: an Angular frontend over a set of Spring Boot microservices and an Oracle database.",
       },
     ],
     caseStudy: {
       context: {
-        en: "A passenger has a meeting or a flight, so the service either arrives or it has failed — there is no partial credit. The platform behind it was built as a set of microservices rather than one application.",
+        en: "A passenger has a meeting or a flight, so the service either arrives or it has failed. There is no partial credit. The platform behind it was built as a set of microservices rather than one application.",
       },
       role: {
         en: "Mostly the backend. I built the Spring Boot services, each with its own token-based authentication and registered through Eureka for discovery, and covered them with JUnit tests and mocks against a SonarQube coverage bar. Builds and deployment ran through Jenkins; the team worked in an Agile cycle documented in Confluence, from InVision designs.",
@@ -540,7 +540,7 @@ export const experience: Position[] = [
       ],
       outcome: [
         {
-          en: "Every service went out with the same three things attached — its own token authentication, its own test suite, its own coverage report. The bar was per service rather than per release, which is the only version of that bar that survives a system split into many small pieces.",
+          en: "Every service went out with the same three things attached: its own token authentication, its own test suite, its own coverage report. The bar was per service rather than per release, which is the only version of that bar that survives a system split into many small pieces.",
         },
       ],
     },
@@ -567,14 +567,14 @@ export const experience: Position[] = [
     ],
     caseStudy: {
       context: {
-        en: "The certificate programme needed to run online end to end — enrolment, payment, coursework and results — for students at UBC and applying from overseas. There was no team when it started: the project began at the conversation with the customer and the product owner.",
+        en: "The certificate programme needed to run online end to end (enrolment, payment, coursework and results) for students at UBC and applying from overseas. There was no team when it started: the project began at the conversation with the customer and the product owner.",
       },
       role: {
-        en: "Mine end to end, and unusually wide for the title. I gathered the requirements with the customer and the product owner, designed the database and wrote its diagrams and documentation, chose the stack, then hired the developers to match those requirements — and built the frontend, backend and database work myself alongside them, in an Agile cycle with the customer.",
+        en: "Mine end to end, and unusually wide for the title. I gathered the requirements with the customer and the product owner, designed the database and wrote its diagrams and documentation, chose the stack, then hired the developers to match those requirements, and built the frontend, backend and database work myself alongside them, in an Agile cycle with the customer.",
       },
       constraints: [
         {
-          en: "Three kinds of user on one system — administrators, teachers and students — each needing a different view of, and different rights over, the same records.",
+          en: "Three kinds of user on one system (administrators, teachers and students), each needing a different view of, and different rights over, the same records.",
         },
         {
           en: "Students register and pay from overseas, so those flows had to work unattended and be right the first time.",

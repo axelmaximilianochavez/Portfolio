@@ -30,7 +30,7 @@ export function DocumentMeta() {
     const { title, description } = match
       ? resolveMeta(match, locale)
       : {
-          title: `${messages[locale]["notfound.title"]} — Axel Chavez`,
+          title: `${messages[locale]["notfound.title"]} | Axel Chavez`,
           description: messages[locale]["notfound.body"],
         };
 

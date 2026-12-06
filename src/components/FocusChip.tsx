@@ -1,5 +1,6 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { useI18n } from "@/i18n/context";
+import { TOUCH } from "@/lib/device";
 import { clearFocus, getFocus, subscribeFocus } from "@/scene/cameraFocus";
 
 /**
@@ -43,8 +44,9 @@ export function FocusChip() {
     // hears what changed — the visual change is the entire feedback otherwise.
     <div className="focus-chip" role="status" aria-live="polite">
       <span className="focus-chip__label">{t(`poi.${focus.id}`)}</span>
+      {/* Touch screens have no Esc key. */}
       <button type="button" className="focus-chip__exit" onClick={() => clearFocus()}>
-        {t("focus.exit")}
+        {t(TOUCH ? "focus.back" : "focus.exit")}
       </button>
     </div>
   );

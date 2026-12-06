@@ -68,7 +68,7 @@ const HOME: SceneTarget = {
   scale: 1,
   offsetX: 0.8,
   offsetY: 0,
-  accent: "#6ee7ff",
+  accent: "#ffb454",
   label: "Axel Chavez",
   slug: null,
   dolly: null,

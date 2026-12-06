@@ -86,6 +86,7 @@ const en = {
   "poi.blade": "Energy blade",
 
   "focus.exit": "Esc to return",
+  "focus.back": "Back",
   "poster.alt":
     "A dark 3D workspace: a developer at an ultrawide monitor showing code, with snowboards and mechanical keyboards on the wall behind.",
   "scene.loading": "Loading the 3D desk",
@@ -98,7 +99,7 @@ const en = {
 
   "hero.title": "I build ideas, end to end.",
   "hero.subtitle":
-    "Full stack engineer. TypeScript from schema to shader — this desk included.",
+    "Full stack engineer. TypeScript from schema to shader, this desk included.",
   "hero.hint": "Scroll",
 
   "home.experience": "Experience",
@@ -149,14 +150,14 @@ const en = {
   "form.message": "Message",
   "form.send": "Send",
   "form.sending": "Sending…",
-  "form.sent": "Thanks — I'll get back to you.",
+  "form.sent": "Thanks! I'll get back to you.",
   "form.failed": "That didn't send. Please email me directly instead.",
   "form.required": "Required",
   "form.badEmail": "That doesn't look like an email address.",
 
   "about.title": "About",
   "about.p1":
-    "Front-end focused full stack engineer, nine years in. I like owning a feature the whole way down — schema, API, and the interface that makes it make sense — because the interesting problems usually live in the seams between those layers, not inside any one of them.",
+    "Front-end focused full stack engineer, nine years in. I like owning a feature the whole way down (schema, API, and the interface that makes it make sense) because the interesting problems usually live in the seams between those layers, not inside any one of them.",
   "about.p2":
     "I care more than average about the visual layer. Editors, tools, and real-time work that has to stay responsive while doing something genuinely expensive on screen: enough graphics knowledge to know what the GPU will tolerate, enough product sense to know when the cheaper effect is the better one.",
   "about.p3":
@@ -251,6 +252,7 @@ const es: Dictionary = {
   "poi.blade": "Espada de energía",
 
   "focus.exit": "Esc para volver",
+  "focus.back": "Volver",
   "poster.alt":
     "Un espacio de trabajo 3D oscuro: una persona frente a un monitor ultrapanorámico con código, y detrás tablas de snowboard y teclados mecánicos.",
   "scene.loading": "Cargando el escritorio 3D",
@@ -263,7 +265,7 @@ const es: Dictionary = {
 
   "hero.title": "Construyo ideas, de principio a fin.",
   "hero.subtitle":
-    "Ingeniero full stack. TypeScript desde el esquema hasta el shader — incluido este escritorio.",
+    "Ingeniero full stack. TypeScript desde el esquema hasta el shader, incluido este escritorio.",
   "hero.hint": "Desplaza",
 
   "home.experience": "Experiencia",
@@ -308,14 +310,14 @@ const es: Dictionary = {
   "form.message": "Mensaje",
   "form.send": "Enviar",
   "form.sending": "Enviando…",
-  "form.sent": "Gracias — te responderé pronto.",
+  "form.sent": "¡Gracias! Te responderé pronto.",
   "form.failed": "No se pudo enviar. Escríbeme directamente por correo.",
   "form.required": "Obligatorio",
   "form.badEmail": "Eso no parece un correo electrónico.",
 
   "about.title": "Sobre mí",
   "about.p1":
-    "Ingeniero full stack con foco en front-end, nueve años de experiencia. Me gusta hacerme cargo de una funcionalidad de arriba abajo — esquema, API y la interfaz que le da sentido — porque los problemas interesantes suelen estar en las costuras entre esas capas, no dentro de una sola.",
+    "Ingeniero full stack con foco en front-end, nueve años de experiencia. Me gusta hacerme cargo de una funcionalidad de arriba abajo (esquema, API y la interfaz que le da sentido) porque los problemas interesantes suelen estar en las costuras entre esas capas, no dentro de una sola.",
   "about.p2":
     "Me importa más de lo normal la capa visual. Editores, herramientas y trabajo en tiempo real que tiene que seguir respondiendo mientras hace algo realmente costoso en pantalla: suficiente conocimiento de gráficos para saber qué tolera la GPU, y suficiente criterio de producto para saber cuándo el efecto más barato es el mejor.",
   "about.p3":
@@ -406,6 +408,7 @@ const ja: Dictionary = {
   "poi.blade": "エナジーブレード",
 
   "focus.exit": "Esc で戻る",
+  "focus.back": "戻る",
   "poster.alt":
     "暗い 3D の作業空間。コードを表示したウルトワイドモニターに向かう人物と、壁のスノーボードと自作キーボード。",
   "scene.loading": "3D デスクを読み込み中",
@@ -465,7 +468,7 @@ const ja: Dictionary = {
   "form.message": "メッセージ",
   "form.send": "送信",
   "form.sending": "送信中…",
-  "form.sent": "ありがとうございます — 返信します。",
+  "form.sent": "ありがとうございます。返信します。",
   "form.failed": "送信できませんでした。直接メールでご連絡ください。",
   "form.required": "必須",
   "form.badEmail": "メールアドレスの形式が正しくありません。",
