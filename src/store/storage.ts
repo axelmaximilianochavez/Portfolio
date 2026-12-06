@@ -1,13 +1,20 @@
 import { createJSONStorage, type PersistOptions, type StateStorage } from "zustand/middleware";
-import type * as z from "zod/mini";
 
 /**
  * Shared setup for every saved store: zustand's `persist` writes to
- * localStorage, and zod checks the data when it comes back.
+ * localStorage, and a small `read` function checks the data when it comes back.
  *
- * zod/mini is the small, tree-shakable build of zod: same checks, a much
- * smaller bundle, since this code loads on every page.
+ * Plain checks rather than a schema library: there are three tiny shapes, and
+ * even zod/mini added ~18 kB to the code every page loads.
  */
+
+/** Turns saved data back into state, or null if it is missing, old or broken. */
+export type ReadSaved<State> = (saved: unknown) => Partial<State> | null;
+
+/** The value under `key` if `saved` is an object, else undefined. */
+export function savedField(saved: unknown, key: string): unknown {
+  return typeof saved === "object" && saved !== null ? (saved as Record<string, unknown>)[key] : undefined;
+}
 
 /** Runs `run`, or returns `fallback` if it throws. */
 function quietly<T>(run: () => T, fallback: T): T {
@@ -31,22 +38,19 @@ const safeLocalStorage: StateStorage = {
 /**
  * Options for `persist`. Saves under "axel:<name>".
  *
- * On load, `schema` checks the saved data. Anything old, broken or edited by
+ * On load, `read` checks the saved data. Anything old, broken or edited by
  * hand is dropped, and the store keeps its defaults.
  * `pick` chooses what to save (everything by default).
  */
 export function savedAs<State>(
   name: string,
-  schema: z.ZodMiniType<Partial<State>>,
+  read: ReadSaved<State>,
   pick: (state: State) => Partial<State> = (state) => state,
 ): PersistOptions<State, Partial<State>> {
   return {
     name: `axel:${name}`,
     storage: createJSONStorage(() => safeLocalStorage),
     partialize: pick,
-    merge: (saved, current) => {
-      const result = schema.safeParse(saved);
-      return result.success ? { ...current, ...result.data } : current;
-    },
+    merge: (saved, current) => ({ ...current, ...read(saved) }),
   };
 }

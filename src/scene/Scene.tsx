@@ -1,4 +1,4 @@
-import { Suspense, useRef, useState } from "react";
+import { lazy, Suspense, useRef, useState } from "react";
 import { PerformanceMonitor } from "@react-three/drei";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { AgXToneMapping, NoToneMapping } from "three";
@@ -6,9 +6,17 @@ import { ScenePoster } from "@/components/ScenePoster";
 import { markSceneShown } from "@/store/scene";
 import { Experience } from "./Experience";
 import { IdleThrottle } from "./IdleThrottle";
-import { PostFX } from "./PostFX";
 import { demote, dprFor, hasWebGL, lite, useTier } from "./quality";
 import { ShadowThrottle } from "./ShadowThrottle";
+
+/**
+ * Own chunk: postprocessing is ~63 kB. Phones on the lite path never load it.
+ * It sits in the same Suspense as the scene, so the first frame still waits for it.
+ */
+const loadPostFX = () => import("./PostFX").then((m) => ({ default: m.PostFX }));
+// Start the download now, not when React reaches it after the rest of the scene.
+if (!lite) void loadPostFX();
+const PostFX = lazy(loadPostFX);
 
 /** Calls onReady once the first frame is on screen, for the fade-in. */
 function FirstFrame({ onReady }: { onReady: () => void }) {

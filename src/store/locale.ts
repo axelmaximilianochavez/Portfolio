@@ -1,13 +1,13 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import * as z from "zod/mini";
 import { LOCALES, type Locale } from "@/i18n/messages";
-import { savedAs } from "./storage";
+import { savedAs, savedField } from "./storage";
 
 type LocaleState = { locale: Locale };
 
-const LocaleCode = z.enum(LOCALES);
-const Saved = z.object({ locale: LocaleCode });
+function isLocale(value: unknown): value is Locale {
+  return (LOCALES as readonly unknown[]).includes(value);
+}
 
 /**
  * The browser's language, matched on the main part only, so "es-419" and
@@ -15,8 +15,8 @@ const Saved = z.object({ locale: LocaleCode });
  */
 function browserLocale(): Locale {
   for (const tag of navigator.languages ?? [navigator.language]) {
-    const result = LocaleCode.safeParse(tag.split("-")[0]?.toLowerCase());
-    if (result.success) return result.data;
+    const code = tag.split("-")[0]?.toLowerCase();
+    if (isLocale(code)) return code;
   }
   return "en";
 }
@@ -26,7 +26,13 @@ function browserLocale(): Locale {
  * hand is saved, so it wins over the browser next time.
  */
 export const useLocale = create<LocaleState>()(
-  persist(() => ({ locale: browserLocale() }), savedAs<LocaleState>("locale", Saved)),
+  persist(
+    () => ({ locale: browserLocale() }),
+    savedAs<LocaleState>("locale", (saved) => {
+      const locale = savedField(saved, "locale");
+      return isLocale(locale) ? { locale } : null;
+    }),
+  ),
 );
 
 export function setLocale(locale: Locale): void {
