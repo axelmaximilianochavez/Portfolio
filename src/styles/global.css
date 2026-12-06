@@ -71,6 +71,7 @@ canvas {
 /* --------------------------------------------------------------- Chrome/nav */
 
 .nav {
+  --nav-gap: clamp(0.75rem, 2vw, 1.75rem);
   position: fixed;
   top: 0;
   left: 0;
@@ -79,6 +80,7 @@ canvas {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: var(--nav-gap);
   padding: var(--gutter);
 }
 
@@ -148,15 +150,22 @@ canvas {
   text-decoration: none;
 }
 
-.nav__links {
+/* Links, then the language switcher and search (`.nav__tools`). */
+.nav__links,
+.nav__tools {
   display: flex;
   align-items: center;
-  gap: clamp(0.75rem, 2vw, 1.75rem);
+  gap: var(--nav-gap);
   font-size: 0.8125rem;
   letter-spacing: 0.08em;
 }
 
-.nav__links > * {
+.nav__links {
+  margin-left: auto;
+}
+
+.nav__links > *,
+.nav__tools > * {
   white-space: nowrap;
 }
 
@@ -216,6 +225,9 @@ canvas {
 .content {
   position: relative;
   z-index: 1;
+  /* `.detail::before` reaches 6vw past its column. On a phone that column is
+     full width, so without this every text page scrolls sideways. */
+  overflow-x: clip;
   pointer-events: none;
 }
 
@@ -588,7 +600,7 @@ canvas {
  */
 @media (max-width: 620px) {
   .nav {
-    gap: 0.5rem;
+    --nav-gap: 0.6rem;
     padding: 0.9rem 1rem;
   }
 
@@ -597,8 +609,8 @@ canvas {
     letter-spacing: 0.1em;
   }
 
-  .nav__links {
-    gap: 0.6rem;
+  .nav__links,
+  .nav__tools {
     font-size: 0.72rem;
     letter-spacing: 0.02em;
   }
@@ -622,6 +634,22 @@ canvas {
 
   .palette-button {
     padding: 0.3rem 0.4rem;
+  }
+}
+
+/*
+ * Phones: one row can't hold it all (Japanese needs about 465px), so the
+ * language switcher and search drop to a second row instead of going off screen.
+ */
+@media (max-width: 480px) {
+  .nav {
+    flex-wrap: wrap;
+    row-gap: 0.4rem;
+  }
+
+  .nav__tools {
+    flex-basis: 100%;
+    justify-content: flex-end;
   }
 }
 
@@ -775,6 +803,13 @@ html[lang="ja"] .meta dt {
   max-width: 46ch;
   min-height: 100svh;
   padding: calc(var(--gutter) * 3.5) var(--gutter) calc(var(--gutter) * 2);
+}
+
+/* Phones: room for the nav's second row. */
+@media (max-width: 480px) {
+  .detail {
+    padding-top: calc(var(--gutter) * 3.5 + 1.5rem);
+  }
 }
 
 .detail::before {

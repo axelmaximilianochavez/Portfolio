@@ -17,9 +17,12 @@ export function Nav() {
         </NavLink>
         <NavLink to="/about">{t("nav.about")}</NavLink>
         <NavLink to="/contact">{t("nav.contact")}</NavLink>
+      </nav>
+      {/* Not links, so outside <nav>. On phones this drops to a second row. */}
+      <div className="nav__tools">
         <LanguageSwitcher />
         <PaletteButton />
-      </nav>
+      </div>
     </header>
   );
 }
