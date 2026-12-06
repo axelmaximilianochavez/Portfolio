@@ -1,3 +1,4 @@
+import { MODEL_LICENSE } from "@/data/links";
 import { skills } from "@/data/skills";
 import { useI18n } from "@/i18n/context";
 
@@ -37,6 +38,19 @@ export default function About() {
             </div>
           ))}
         </dl>
+      </section>
+
+      {/* How the site is made. Also holds the credit the free Meshy license asks for. */}
+      <section className="colophon">
+        <h2 className="colophon__heading">{t("about.site")}</h2>
+        <p className="prose">{t("about.site.built")}</p>
+        <p className="prose">{t("about.site.sound")}</p>
+        <p className="prose">
+          {t("about.site.model")}{" "}
+          <a className="link" href={MODEL_LICENSE} target="_blank" rel="noopener noreferrer">
+            {"CC\u00a0BY\u00a04.0"}<span className="visually-hidden">{t("detail.newTab")}</span>
+          </a>
+        </p>
       </section>
     </article>
   );

@@ -56,7 +56,6 @@ const en = {
   "egg.terminal": "Terminal",
   "egg.gaming": "Gaming mode",
   "footer.built": "Built with React Three Fiber",
-  "footer.model": "Character made with Meshy (CC BY 4.0)",
   "footer.source": "Source on GitHub",
   "cmd.lofi.play": "Play lofi",
   "cmd.lofi.pause": "Pause lofi",
@@ -163,6 +162,13 @@ const en = {
   "about.p3":
     "I have led as often as I have built: a single sign-on service at Rakuten that started as a proposal of mine, a team at Banco Consorcio, and a new product tool at THECOO. Based in Tokyo. Away from the keyboard I'm usually on a snowboard, or losing to a game I said I'd only play one round of.",
   "about.skills": "Skills",
+  "about.site": "About this site",
+  "about.site.built":
+    "I built this site with React, TypeScript and React Three Fiber. The room and everything on the desk are made in code, piece by piece.",
+  "about.site.sound":
+    "I made the snowboard game's sounds myself, voice included. The lofi music is made live in your browser, with no audio file.",
+  "about.site.model":
+    "The character at the desk was made with Meshy, then rigged and animated in code. License:",
   "skills.frontend": "Front-end",
   "skills.backend": "Back-end",
   "skills.data": "Databases",
@@ -215,7 +221,6 @@ const es: Dictionary = {
   "egg.terminal": "Terminal",
   "egg.gaming": "Modo gamer",
   "footer.built": "Hecho con React Three Fiber",
-  "footer.model": "Personaje hecho con Meshy (CC BY 4.0)",
   "footer.source": "Código en GitHub",
   "cmd.lofi.play": "Poner lofi",
   "cmd.lofi.pause": "Pausar lofi",
@@ -316,6 +321,13 @@ const es: Dictionary = {
   "about.p3":
     "He liderado tanto como he construido: un servicio de inicio de sesión único en Rakuten que empezó como una propuesta mía, un equipo en Banco Consorcio y una nueva herramienta de producto en THECOO. Vivo en Tokio. Lejos del teclado suelo estar sobre una tabla de snowboard, o perdiendo a un juego del que dije que jugaría solo una partida.",
   "about.skills": "Habilidades",
+  "about.site": "Sobre este sitio",
+  "about.site.built":
+    "Hice este sitio con React, TypeScript y React Three Fiber. La habitación y todo lo que hay en el escritorio están hechos en código, pieza por pieza.",
+  "about.site.sound":
+    "Los sonidos del juego de snowboard los hice yo, incluida la voz. La música lofi se crea en vivo en tu navegador, sin archivos de audio.",
+  "about.site.model":
+    "El personaje del escritorio se hizo con Meshy y luego le di esqueleto y animación en código. Licencia:",
   "skills.frontend": "Front-end",
   "skills.backend": "Back-end",
   "skills.data": "Bases de datos",
@@ -364,7 +376,6 @@ const ja: Dictionary = {
   "egg.terminal": "ターミナル",
   "egg.gaming": "ゲーミングモード",
   "footer.built": "React Three Fiber で制作",
-  "footer.model": "キャラクターは Meshy で制作 (CC BY 4.0)",
   "footer.source": "GitHub でソースを見る",
   "cmd.lofi.play": "lofi を再生",
   "cmd.lofi.pause": "lofi を一時停止",
@@ -467,6 +478,11 @@ const ja: Dictionary = {
   "about.p3":
     "つくるだけでなく、リードする側にも立ってきました。楽天では自ら提案したシングルサインオン基盤を、Banco Consorcio ではチームを、THECOO では新しいプロダクトツールを率いています。東京在住。キーボードを離れているときは、たいていスノーボードに乗っているか、「一回だけ」と言って始めたゲームに負けています。",
   "about.skills": "スキル",
+  "about.site": "このサイトについて",
+  "about.site.built":
+    "このサイトは React、TypeScript、React Three Fiber で作りました。部屋とデスクの上のものは、すべてコードで一つずつ作っています。",
+  "about.site.sound": "スノーボードゲームの音は、声も含めて自分で作りました。lofi の音楽は音声ファイルを使わず、ブラウザの中でその場で作られます。",
+  "about.site.model": "デスクのキャラクターは Meshy で作り、コードでリグとアニメーションを付けました。ライセンス:",
   "skills.frontend": "フロントエンド",
   "skills.backend": "バックエンド",
   "skills.data": "データベース",

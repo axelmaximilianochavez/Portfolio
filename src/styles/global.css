@@ -849,13 +849,16 @@ html[lang="ja"] .meta dt {
 
 /* ----------------------------------------------------------------- Skills */
 
-.skills {
+/* "About this site" at the end of the page uses the same divider and heading. */
+.skills,
+.colophon {
   margin-top: 3.5rem;
   padding-top: 2.5rem;
   border-top: 1px solid var(--line);
 }
 
-.skills__heading {
+.skills__heading,
+.colophon__heading {
   margin: 0 0 2rem;
   color: var(--muted);
   font-size: 0.6875rem;
