@@ -29,6 +29,18 @@ export const ARD_PATH = "/.well-known/ard.json";
 export const AI_CATALOG_PATH = "/.well-known/ai-catalog.json";
 export const SKILL_PATH = "/skills/about-axel-chavez/SKILL.md";
 
+/**
+ * Where a public path's file goes in the build. Netlify Drop leaves out
+ * folders whose name starts with a dot, so /.well-known/ files are written to
+ * /well-known/ and a rule in _redirects serves them at the real path.
+ */
+export function buildFileFor(path: string): string {
+  return path.replace(/^\/\.well-known\//, "/well-known/");
+}
+
+/** Public paths that need that rule. */
+export const WELL_KNOWN_PATHS = [ARD_PATH, AI_CATALOG_PATH];
+
 /** "About | Axel Chavez" -> "About". */
 function pageName(path: string) {
   return path === "/" ? "Home" : englishMeta(path).title.replace(/\s*\|\s*Axel Chavez$/, "");

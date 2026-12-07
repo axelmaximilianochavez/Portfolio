@@ -8,6 +8,7 @@ import {
   aiCatalogJson,
   ARD_PATH,
   ardJson,
+  buildFileFor,
   LLMS_PATH,
   llmsTxt,
   SKILL_PATH,
@@ -192,7 +193,7 @@ function prerenderRoutes(): Plugin {
         [AI_CATALOG_PATH, aiCatalogJson(site)],
         [SKILL_PATH, skillMd(site)],
       ]) {
-        const file = join(outDir, path.slice(1));
+        const file = join(outDir, buildFileFor(path).slice(1));
         await mkdir(dirname(file), { recursive: true });
         await writeFile(file, body);
       }
