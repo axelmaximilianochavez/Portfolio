@@ -43,8 +43,8 @@ export function Bookshelf() {
        *
        * The desk's own lights all point at the desk — the screen bar aims down at
        * the surface and the screen faces away from here — so the shelf received
-       * almost nothing but 0.17 ambient and its contents were unreadable. Rather
-       * than raise the global ambient (which would flatten the screen glow that
+       * almost nothing but the dim room light and its contents were unreadable. Rather
+       * than raise the room light (which would flatten the screen glow that
        * carries the whole scene), this is a local low-intensity lamp standing in
        * for room spill. Deliberately dim: the shelf should be legible background,
        * not a second focal point competing with the monitor.

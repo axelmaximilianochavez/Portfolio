@@ -26,8 +26,8 @@ const FAN_SPEED = { calm: 3, party: 24, sync: 8 };
  * Gaming tower under the desk, with a glass side panel and RGB intake fans.
  *
  * The RGB is doing real work, not just decoration. Everything else in the
- * footwell was invisible — the desktop blocks the screen bar's beam and 0.17
- * ambient leaves any albedo near-black, which is why the subwoofer had to move
+ * footwell was invisible — the desktop blocks the screen bar's beam and the dim
+ * room light leaves any albedo near-black, which is why the subwoofer had to move
  * out from under here. A case that emits its own light solves that for itself
  * and throws some colour onto the floor and the desk's underside as a bonus.
  *

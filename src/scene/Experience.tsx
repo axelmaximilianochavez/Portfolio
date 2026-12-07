@@ -1,7 +1,7 @@
 import { memo, useRef } from "react";
 import { Environment, Lightformer } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
-import { MathUtils, type AmbientLight, type DirectionalLight, type Group } from "three";
+import { MathUtils, type DirectionalLight, type Group, type HemisphereLight } from "three";
 import { getFocus } from "./cameraFocus";
 import { isReducedMotion } from "./quality";
 import { Rig } from "./Rig";
@@ -11,13 +11,17 @@ import { useScrollViewports } from "./useScrollViewports";
 import { Workspace } from "./desk/Workspace";
 import { lights } from "./desk/lights";
 
+/** Room light strength with the lights on. */
+const ROOM_LIGHT = 0.9;
+/** Background and fog: a warm near-black, so the far room fades to warm dark. */
+const ROOM_DARK = "#0f0b09";
+
 /**
  * Everything inside the Canvas lives here.
  *
- * The room is deliberately dark and the Environment contributes very little:
- * the monitor and the desk lamp are the light sources that matter, and the
- * scene only reads as "a desk at night" if the ambient stays low enough for
- * the screen spill to dominate.
+ * A desk at night, but a cosy one: a soft warm room light fills the room, and
+ * the monitor and the light bar are still the brightest things in it. Keep the
+ * room fill low enough that the screen glow stands out.
  *
  * `onBuilt` is called once the whole desk is mounted (it is built in steps).
  * memo: state changes in Scene (ready, idle) don't need to re-render the room.
@@ -28,13 +32,13 @@ export const Experience = memo(function Experience({ onBuilt }: { onBuilt: () =>
   const group = useRef<Group>(null);
   /** False until the first frame has snapped to the route's pose. */
   const settled = useRef(false);
-  const ambient = useRef<AmbientLight>(null);
+  const room = useRef<HemisphereLight>(null);
   const rim = useRef<DirectionalLight>(null);
 
   useFrame((state, delta) => {
     // Room lights off: dim the room fill, keep a little so shapes still read.
     const level = lights.level;
-    if (ambient.current) ambient.current.intensity = MathUtils.lerp(0.03, 0.17, level);
+    if (room.current) room.current.intensity = MathUtils.lerp(0.04, ROOM_LIGHT, level);
     if (rim.current) rim.current.intensity = MathUtils.lerp(0.12, 0.55, level);
     state.scene.environmentIntensity = MathUtils.lerp(0.15, 1, level);
 
@@ -103,10 +107,11 @@ export const Experience = memo(function Experience({ onBuilt }: { onBuilt: () =>
 
   return (
     <>
-      <color attach="background" args={["#07070a"]} />
-      {/* Falls off just past the desk, so the room reads as dark space rather
-          than an empty void with a hard edge. */}
-      <fog attach="fog" args={["#07070a", 2.6, 9]} />
+      <color attach="background" args={[ROOM_DARK]} />
+      {/* Starts behind the desk, so the room fades to dark space rather than an
+          empty void with a hard edge. Far enough back that the corner by the
+          snowboards still shows. */}
+      <fog attach="fog" args={[ROOM_DARK, 4.5, 13]} />
 
       <Rig />
 
@@ -114,9 +119,9 @@ export const Experience = memo(function Experience({ onBuilt }: { onBuilt: () =>
         <Workspace accent={target.accent} label={target.label} slug={target.slug} onBuilt={onBuilt} />
       </group>
 
-      {/* Very dim room light. Enough to keep the desk's far edges from going
-          fully black, not enough to flatten the screen glow. */}
-      <ambientLight ref={ambient} intensity={0.17} />
+      {/* Warm room light: warm from above, dark brown from the floor, so shapes
+          keep some depth. Not bright enough to flatten the screen glow. */}
+      <hemisphereLight ref={room} color="#ffd3a1" groundColor="#2e1f14" intensity={ROOM_LIGHT} />
 
       {/* Rim light, behind and above the camera side of the person.
        *
@@ -128,9 +133,11 @@ export const Experience = memo(function Experience({ onBuilt }: { onBuilt: () =>
       <directionalLight ref={rim} position={[1.6, 2.6, 2.4]} intensity={0.55} color="#93b7d8" />
 
       <Environment resolution={128}>
+        {/* Warm, like a ceiling lamp. It colours the reflections on every surface. */}
         <Lightformer
           form="rect"
-          intensity={0.5}
+          intensity={0.7}
+          color="#ffd8b0"
           position={[0, 3, 2]}
           rotation={[-Math.PI / 4, 0, 0]}
           scale={[8, 5, 1]}

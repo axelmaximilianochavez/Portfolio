@@ -302,17 +302,19 @@ canvas {
 
 /* Legibility scrim. The scene offsets the object to the right on this route,
    but chrome throws bright speculars a long way — the headline still needs a
-   floor under it on the left third. */
+   floor under it.
+   Shaped around the headline in the bottom left, not the whole left side, so
+   the room above and beside the text (the music corner) can still be seen. */
 .hero::before {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(
-    100deg,
-    color-mix(in oklab, var(--bg) 90%, transparent) 0%,
-    color-mix(in oklab, var(--bg) 70%, transparent) 26%,
-    transparent 55%
+  background: radial-gradient(
+    ellipse 75% 65% at 0% 100%,
+    color-mix(in oklab, var(--bg) 88%, transparent) 0%,
+    color-mix(in oklab, var(--bg) 65%, transparent) 45%,
+    transparent 100%
   );
   pointer-events: none;
 }

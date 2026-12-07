@@ -150,7 +150,7 @@ export const SPEAKERS = {
    * Beside the desk's left end rather than in the footwell.
    *
    * Under the desktop there is genuinely no light — the desk blocks the screen
-   * bar's beam and ambient is 0.17, so the cabinet resolved to near-black at any
+   * bar's beam and the room light is dim, so the cabinet resolved to near-black at any
    * plausible albedo. Rather than invent an under-desk lamp or fake the albedo up
    * to grey, it sits just outside the left leg where the rim light reaches it,
    * which is a normal spot for a 2.1 sub anyway.
@@ -214,7 +214,7 @@ export const ROOM = {
  * Gaming tower in the footwell.
  *
  * The footwell is the one place in this scene with no light — the desktop blocks
- * the screen bar and ambient is 0.17, which is exactly why the subwoofer had to
+ * the screen bar and the room light is dim, which is exactly why the subwoofer had to
  * move out. An RGB case is the opposite problem: it makes its own light, so it
  * both reads perfectly down there AND finally lights the footwell.
  *
@@ -619,4 +619,63 @@ export const BLADE = {
   hiltY: 0.05,
   hiltLength: 0.26,
   bladeLength: 0.85,
+};
+
+/*
+ * Music corner, left of the snowboards: a paper lantern, an electric guitar on
+ * a stand wired to a small amp, and a plain round rug. It fills the dark left
+ * side of the wide shot.
+ *
+ * Placed by projecting the landing shot: on wide screens they land around
+ * screen x 0.15 to 0.4, below the easter egg card and above the headline.
+ * Phones never see this corner.
+ */
+
+/** Paper lantern floor lamp. */
+export const LANTERN = {
+  x: -3.95,
+  z: -1.25,
+  /** Shade centre above the floor. Kept low, so the shade stays below the nav's dark band. */
+  height: 0.85,
+  radius: 0.2,
+  /** The shade is an egg shape: this much taller than wide. */
+  stretch: 1.35,
+};
+
+/** Solid body electric guitar on a floor stand. */
+export const GUITAR = {
+  x: -2.7,
+  z: -0.5,
+  /** Turned most of the way toward the camera. */
+  yaw: 0.65,
+  /** Leans back on the stand. */
+  lean: 0.22,
+  /** Bottom of the body to the tip of the long horn. */
+  bodyLength: 0.45,
+  bodyDepth: 0.045,
+  /** Where the neck meets the body, up from the bottom. */
+  neckJoint: 0.34,
+  /** From the neck joint to the nut. */
+  neckLength: 0.44,
+  /** Bottom of the body above the floor, resting in the stand's cradle. */
+  restY: 0.08,
+};
+
+/** Small practice amp to the right of the guitar, wired to it. */
+export const AMP = {
+  x: -2.3,
+  z: -0.72,
+  /** Faces the camera, turned a little toward the guitar. */
+  yaw: 0.55,
+  width: 0.3,
+  height: 0.27,
+  depth: 0.17,
+};
+
+/** Round rug under the corner. Big enough to hold the stand and the amp. */
+export const RUG = {
+  x: -2.9,
+  z: -0.5,
+  radius: 0.85,
+  thickness: 0.008,
 };
