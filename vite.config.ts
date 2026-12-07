@@ -3,6 +3,16 @@ import { dirname, join } from "node:path";
 import { fileURLToPath, URL } from "node:url";
 import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
+import {
+  AI_CATALOG_PATH,
+  aiCatalogJson,
+  ARD_PATH,
+  ardJson,
+  LLMS_PATH,
+  llmsTxt,
+  SKILL_PATH,
+  skillMd,
+} from "./src/data/agentFiles.ts";
 import { HEADERS, REDIRECTS } from "./src/data/deployRules.ts";
 import { englishMeta, indexablePaths } from "./src/data/pageMeta.ts";
 
@@ -59,7 +69,8 @@ function replaceTag(html: string, pattern: RegExp, replacement: string, what: st
 }
 
 /**
- * Prerenders the `<head>` of every route, and writes sitemap.xml.
+ * Prerenders the `<head>` of every route, and writes sitemap.xml and the files
+ * for AI agents (llms.txt and friends).
  *
  * NOT a full prerender: no React is executed and no markup is generated. The body
  * stays the empty `#root` div and the app boots normally. The only thing baked in
@@ -174,12 +185,24 @@ function prerenderRoutes(): Plugin {
         await writeFile(robotsPath, `${robots.trimEnd()}\n\nSitemap: ${site}/sitemap.xml\n`);
       }
 
+      // Files for AI agents. See src/data/agentFiles.ts.
+      for (const [path, body] of [
+        [LLMS_PATH, llmsTxt(site)],
+        [ARD_PATH, ardJson(site)],
+        [AI_CATALOG_PATH, aiCatalogJson(site)],
+        [SKILL_PATH, skillMd(site)],
+      ]) {
+        const file = join(outDir, path.slice(1));
+        await mkdir(dirname(file), { recursive: true });
+        await writeFile(file, body);
+      }
+
       // Redirects and headers travel INSIDE the publish directory, so a manual
       // drag-and-drop deploy keeps them. See src/data/deployRules.ts.
       await writeFile(join(outDir, "_redirects"), REDIRECTS);
       await writeFile(join(outDir, "_headers"), HEADERS);
 
-      this.info(`prerendered ${paths.length} route(s) + sitemap.xml + _redirects + _headers`);
+      this.info(`prerendered ${paths.length} route(s) + sitemap.xml + agent files + _redirects + _headers`);
 
       /*
        * The loud one.
