@@ -1,10 +1,12 @@
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { RoundedBox } from "./RoundedBox";
 import { useFrame } from "@react-three/fiber";
 import { MathUtils, type Group } from "three";
 import { isReducedMotion } from "@/scene/quality";
 import { DESK, SPEAKERS } from "./dimensions";
-import { getLofiLevel } from "./lofi";
+import { getLofiLevel, toggleLofi } from "./lofi";
+import { enterHover, leaveHover, resetHover } from "./hoverCursor";
+import { findEgg } from "@/store/eggs";
 
 /** Music level below this is ignored, so only the kick and bass move things. */
 const FLOOR = 0.6;
@@ -43,6 +45,8 @@ function Driver({
  * The sub belongs on the floor, not the desktop — that's where these actually
  * get put, and a 24cm cube on the desk would dominate the surface. It also puts
  * something in the footwell, which reads as a real room rather than a display.
+ *
+ * Click any of them to turn the music on or off, same as the mouse.
  */
 export function Speakers() {
   const satY = SPEAKERS.satHeight / 2;
@@ -62,8 +66,21 @@ export function Speakers() {
     sub.current?.scale.setScalar(1 + l * 0.1);
   });
 
+  useEffect(() => resetHover, []);
+
   return (
-    <group>
+    <group
+      onClick={(event) => {
+        event.stopPropagation();
+        toggleLofi();
+        findEgg("lofi");
+      }}
+      onPointerOver={(event) => {
+        event.stopPropagation();
+        enterHover();
+      }}
+      onPointerOut={() => leaveHover()}
+    >
       {[-1, 1].map((side, i) => (
         <group
           key={side}

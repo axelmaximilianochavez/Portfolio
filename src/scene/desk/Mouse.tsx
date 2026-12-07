@@ -1,9 +1,9 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useSyncExternalStore } from "react";
 import { RoundedBox } from "./RoundedBox";
 import { Color } from "three";
 import { MOUSE } from "./dimensions";
 import { enterHover, leaveHover, resetHover } from "./hoverCursor";
-import { toggleLofi } from "./lofi";
+import { isLofiPlaying, subscribeLofi, toggleLofi } from "./lofi";
 import { findEgg } from "@/store/eggs";
 
 const SHELL = "#1a1c21";
@@ -15,12 +15,12 @@ const SHELL = "#1a1c21";
  * cheap office mouse, so the body is scaled taller at the rear and the thumb
  * rest is modelled as a separate lobe.
  *
- * Clicking it toggles the music. The playing state is mirrored into local state
- * purely to drive the indicator LED — `toggleLofi` returns the new state so
- * there's no second source of truth to drift.
+ * Clicking it toggles the music, like the speakers. The LED follows the music
+ * itself, so it stays right when the speakers, the terminal or the command
+ * menu start it.
  */
 export function Mouse() {
-  const [playing, setPlaying] = useState(false);
+  const playing = useSyncExternalStore(subscribeLofi, isLofiPlaying, () => false);
 
   // Off is dark grey rather than black so the LED still reads as a component
   // rather than a hole. On is above 1 so it clears PostFX's bloom threshold.
@@ -37,7 +37,7 @@ export function Mouse() {
       rotation={[0, -0.08, 0]}
       onClick={(event) => {
         event.stopPropagation();
-        setPlaying(toggleLofi());
+        toggleLofi();
         findEgg("lofi");
       }}
       onPointerOver={(event) => {
