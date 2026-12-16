@@ -5,6 +5,9 @@
   "name": "portfolio",
   "main": "worker/index.ts",
   "compatibility_date": "2026-12-08",
+  // Cloudflare creates the DNS record and the HTTPS certificate for it.
+  "routes": [{ "pattern": "axelchavez.com", "custom_domain": true }],
+  "workers_dev": false,
   "assets": {
     "directory": "./dist",
     // /about, not /about/: the same address as the canonical tags and sitemap.
