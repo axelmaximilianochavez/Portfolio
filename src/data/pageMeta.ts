@@ -107,9 +107,7 @@ function projectMeta(slug: string): PageMeta | null {
 }
 
 /**
- * Drops a trailing slash: /about/ and /about are the same page. Netlify
- * serves prerendered pages at the slash form, so a direct visit to
- * /work/thecoo lands on /work/thecoo/.
+ * Drops a trailing slash: /about/ and /about are the same page.
  */
 export function cleanPath(pathname: string): string {
   return pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;

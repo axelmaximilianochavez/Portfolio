@@ -5,11 +5,11 @@
 </p>
 
 <p align="center">
-  <a href="https://axel-chavez-portfolio.netlify.app"><strong>Open the live site →</strong></a>
+  <a href="https://axelchavez.com"><strong>Open the live site →</strong></a>
 </p>
 
 <p align="center">
-  <a href="https://axel-chavez-portfolio.netlify.app">
+  <a href="https://axelchavez.com">
     <img src="public/og.jpg" width="800" alt="The 3D scene: a developer at a desk at night, with code on a wide monitor, a neon sign with the name Axel Chavez, a bookshelf and two snowboards on the wall">
   </a>
 </p>
@@ -19,7 +19,7 @@
   <img src="https://img.shields.io/badge/three.js-R3F%209-000000?logo=threedotjs&logoColor=white" alt="three.js with React Three Fiber 9">
   <img src="https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white" alt="Vite 8">
   <img src="https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&logoColor=white" alt="TypeScript 6">
-  <img src="https://img.shields.io/badge/Netlify-deployed-00C7B7?logo=netlify&logoColor=white" alt="Deployed on Netlify">
+  <img src="https://img.shields.io/badge/Cloudflare-Workers-F38020?logo=cloudflare&logoColor=white" alt="Hosted on Cloudflare Workers">
 </p>
 
 <p align="center">
@@ -77,7 +77,7 @@ English, Spanish and Japanese. The site uses your last choice, or else your brow
 
 ### Contact form
 
-Uses [Netlify Forms](https://docs.netlify.com/forms/setup/) with a hidden honeypot field against spam bots. No backend and no API key.
+A small [Cloudflare Worker](worker/index.ts) checks each message and emails it to me. A hidden honeypot field and a rate limit keep spam bots out. No API key.
 
 ## Tech stack
 
@@ -89,13 +89,13 @@ Uses [Netlify Forms](https://docs.netlify.com/forms/setup/) with a hidden honeyp
 | Styling | Plain CSS with custom properties |
 | Build | Vite 8 with a small plugin that prerenders each page's `<head>` and writes the sitemap |
 | Lint | oxlint |
-| Hosting | Netlify (manual deploy), security headers and redirects from [`src/data/deployRules.ts`](src/data/deployRules.ts) |
+| Hosting | Cloudflare Workers ([`wrangler.jsonc`](wrangler.jsonc)), security headers from [`src/data/deployRules.ts`](src/data/deployRules.ts) |
 
 ## Getting started
 
 ### What you need
 
-- [Node.js](https://nodejs.org) 22 (Vite 8 needs 20.19+ or 22.12+)
+- [Node.js](https://nodejs.org) 22 (22.19 or newer, for Wrangler)
 - [pnpm](https://pnpm.io)
 
 ### Run it
@@ -119,24 +119,24 @@ Then open http://localhost:5173.
 | `pnpm build` | Build to `dist/` |
 | `pnpm build:deploy` | Build for the live site (sets the site URL) |
 | `pnpm preview` | Serve the built `dist/` |
+| `pnpm preview:worker` | Build, then run the site and the contact form like Cloudflare does |
+| `pnpm release` | Build for the live site and put it online |
 
 ## Deploy
 
-The site is deployed by hand to Netlify:
+The site runs on Cloudflare Workers. To put a new version online:
 
-1. Build with the live URL:
+```bash
+pnpm release
+```
 
-   ```bash
-   pnpm build:deploy
-   ```
-
-2. Drag the `dist/` folder onto the project's **Deploys** page in Netlify.
+The first time, log in with `pnpm wrangler login`.
 
 > [!IMPORTANT]
-> Use `pnpm build:deploy`, not `pnpm build`. It sets the site URL that goes into the canonical links, the social cards and the sitemap.
+> Use `pnpm release`, not `pnpm build` and `wrangler deploy`. It sets the site URL that goes into the canonical links, the social cards and the sitemap.
 
 > [!NOTE]
-> A manual deploy only uploads `dist/`, so Netlify never reads `netlify.toml`. That's why the redirects and security headers (CSP, `X-Frame-Options` and others) are written into `dist/` as `_redirects` and `_headers` at build time. Change them in [`src/data/deployRules.ts`](src/data/deployRules.ts).
+> Locally, contact form messages are saved to a file instead of being emailed.
 
 ## Project structure
 
@@ -159,9 +159,10 @@ Portfolio/
 │   │   └── desk/             # Every object: desk, developer, monitor, shelves, props,
 │   │                         # screen textures, lofi engine, typing sound
 │   └── styles/global.css
-├── index.html                # Base HTML with JSON-LD and the Netlify form
+├── worker/index.ts           # Receives the contact form and emails it
+├── index.html                # Base HTML with JSON-LD
 ├── vite.config.ts            # Vite config and the prerender plugin
-└── netlify.toml              # Build settings, used only for git-based deploys
+└── wrangler.jsonc            # Cloudflare settings
 ```
 
 ## License
@@ -175,7 +176,7 @@ Company names and logos shown on the site, such as Fanicon, THECOO and Rakuten, 
 ---
 
 <p align="center">
-  <a href="https://axel-chavez-portfolio.netlify.app">Website</a> ·
+  <a href="https://axelchavez.com">Website</a> ·
   <a href="https://github.com/axelmaximilianochavez">GitHub</a> ·
   <a href="https://www.linkedin.com/in/axel-chavez">LinkedIn</a>
 </p>

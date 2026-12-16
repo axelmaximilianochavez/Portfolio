@@ -1,0 +1,25 @@
+// Cloudflare settings. `dist` is served as static files, and worker/index.ts
+// only answers /api/*.
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "portfolio",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-08",
+  "assets": {
+    "directory": "./dist",
+    // /about, not /about/: the same address as the canonical tags and sitemap.
+    "html_handling": "drop-trailing-slash",
+    // Unknown addresses get index.html, so the app can show its own 404 page.
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  // Contact form emails. The address must also be verified in Cloudflare.
+  "send_email": [
+    { "name": "EMAIL", "destination_address": "axel.chavez6@gmail.com" }
+  ],
+  // At most 5 messages a minute from one visitor.
+  "ratelimits": [
+    { "name": "LIMITER", "namespace_id": "1001", "simple": { "limit": 5, "period": 60 } }
+  ],
+  "observability": { "enabled": true }
+}

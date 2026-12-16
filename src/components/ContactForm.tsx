@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { CONTACT_PATH, HONEYPOT, isEmail, MAX_LENGTH } from "@/data/contactForm";
 import { useI18n } from "@/i18n/context";
 import { cheer } from "@/scene/desk/gesture";
 
@@ -25,15 +26,7 @@ function Sent({ message }: { message: string }) {
 }
 
 /**
- * Three-field contact form, posted to Netlify Forms.
- *
- * HOW THIS REACHES NETLIFY, since it isn't obvious:
- *
- * Netlify discovers forms by parsing the DEPLOYED HTML at build time. This form is
- * rendered by React at runtime, so Netlify never sees it and posts would 404. The
- * fix is the hidden twin in index.html — same form name, same field names — which
- * exists purely to be found by that parser. Submissions from here are then accepted
- * because they carry a matching `form-name`.
+ * Three-field contact form. worker/index.ts receives it and emails it to Axel.
  *
  * Sent with `fetch` rather than a native submit, so the page doesn't navigate and
  * the result can be shown inline. That also means the request is governed by the
@@ -56,12 +49,6 @@ type Status = "idle" | "sending" | "sent" | "failed";
 type Field = "name" | "email" | "message";
 type Errors = Partial<Record<Field, string>>;
 
-/**
- * Loose on purpose: something@something.tld and no further opinions. Strict email
- * regexes reject valid addresses, and the real check is whether the reply arrives.
- */
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
 export function ContactForm() {
   const { t } = useI18n();
   const [status, setStatus] = useState<Status>("idle");
@@ -74,7 +61,7 @@ export function ContactForm() {
     const found: Errors = {};
     if (!next.name.trim()) found.name = t("form.required");
     if (!next.email.trim()) found.email = t("form.required");
-    else if (!EMAIL.test(next.email.trim())) found.email = t("form.badEmail");
+    else if (!isEmail(next.email.trim())) found.email = t("form.badEmail");
     if (!next.message.trim()) found.message = t("form.required");
     return found;
   };
@@ -106,14 +93,11 @@ export function ContactForm() {
       return;
     }
 
+    // From the form itself, so the honeypot is sent too.
+    const body = new FormData(form.current ?? undefined);
     setStatus("sending");
     try {
-      const body = new URLSearchParams({ "form-name": "contact", ...values });
-      const response = await fetch("/", {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: body.toString(),
-      });
+      const response = await fetch(CONTACT_PATH, { method: "POST", body });
       if (!response.ok) throw new Error(String(response.status));
       setStatus("sent");
       // The developer at the desk says thanks.
@@ -135,6 +119,7 @@ export function ContactForm() {
       id: `contact-${name}`,
       name,
       value: values[name],
+      maxLength: MAX_LENGTH[name],
       onChange: (
         event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
       ) => update(name, event.target.value),
@@ -165,10 +150,6 @@ export function ContactForm() {
 
   return (
     <form ref={form} className="form" onSubmit={submit} noValidate>
-      {/* Netlify needs this to route the submission; it also has to be present in
-          the static twin in index.html. */}
-      <input type="hidden" name="form-name" value="contact" />
-
       {/*
         Honeypot. Bots fill every field they find, so a field humans never see is a
         near-free spam filter — and far kinder than a CAPTCHA, which taxes exactly
@@ -178,7 +159,7 @@ export function ContactForm() {
       <p className="form__honeypot" aria-hidden="true">
         <label>
           Do not fill this in
-          <input name="bot-field" tabIndex={-1} autoComplete="off" />
+          <input name={HONEYPOT} tabIndex={-1} autoComplete="off" />
         </label>
       </p>
 

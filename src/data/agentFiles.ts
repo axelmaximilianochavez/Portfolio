@@ -12,10 +12,9 @@ import { projects } from "./projects.ts";
  *   /.well-known/ai-catalog.json        the same catalog at its old name
  *   /skills/about-axel-chavez/SKILL.md  the one resource in that catalog
  *
- * Built from the same data as the pages, so they can't drift. Before these
- * existed, the catch-all in _redirects answered those paths with index.html,
- * and Lighthouse's agentic checks failed on HTML where they wanted Markdown
- * or JSON.
+ * Built from the same data as the pages, so they can't drift. Without them, those
+ * paths would get index.html, and Lighthouse's agentic checks would fail on HTML
+ * where they want Markdown or JSON.
  *
  * Node only, like pageMeta.ts.
  */
@@ -28,18 +27,6 @@ export const ARD_PATH = "/.well-known/ard.json";
  */
 export const AI_CATALOG_PATH = "/.well-known/ai-catalog.json";
 export const SKILL_PATH = "/skills/about-axel-chavez/SKILL.md";
-
-/**
- * Where a public path's file goes in the build. Netlify Drop leaves out
- * folders whose name starts with a dot, so /.well-known/ files are written to
- * /well-known/ and a rule in _redirects serves them at the real path.
- */
-export function buildFileFor(path: string): string {
-  return path.replace(/^\/\.well-known\//, "/well-known/");
-}
-
-/** Public paths that need that rule. */
-export const WELL_KNOWN_PATHS = [ARD_PATH, AI_CATALOG_PATH];
 
 /** "About | Axel Chavez" -> "About". */
 function pageName(path: string) {

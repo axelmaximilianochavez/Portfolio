@@ -108,21 +108,6 @@
   </head>
   <body>
     <div id="root"></div>
-
-    <!--
-      Netlify Forms detection stub. NOT dead code, and not removable.
-
-      Netlify discovers forms by parsing this file at build time. The real form is
-      rendered by React at runtime, so it is invisible to that parser, and without
-      this twin every submission would 404. Field names and the form name must stay
-      in sync with components/ContactForm.tsx.
-    -->
-    <form name="contact" data-netlify="true" netlify-honeypot="bot-field" hidden>
-      <input type="text" name="name" />
-      <input type="email" name="email" />
-      <textarea name="message"></textarea>
-      <input type="text" name="bot-field" />
-    </form>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

@@ -8,40 +8,26 @@ import {
   aiCatalogJson,
   ARD_PATH,
   ardJson,
-  buildFileFor,
   LLMS_PATH,
   llmsTxt,
   SKILL_PATH,
   skillMd,
 } from "./src/data/agentFiles.ts";
-import { HEADERS, REDIRECTS } from "./src/data/deployRules.ts";
+import { HEADERS } from "./src/data/deployRules.ts";
 import { englishMeta, indexablePaths } from "./src/data/pageMeta.ts";
 
 const LOCAL_ORIGIN = "http://localhost:5173";
 
-/** The deploy's own origin. Netlify exports both; see the note on `siteUrl`. */
+/** The site's own origin, set by `pnpm build:deploy`. */
 function origin() {
-  return (
-    process.env.DEPLOY_PRIME_URL ??
-    process.env.URL ??
-    LOCAL_ORIGIN
-  ).replace(/\/$/, "");
+  return (process.env.URL ?? LOCAL_ORIGIN).replace(/\/$/, "");
 }
 
 /**
- * Substitutes `__SITE_URL__` in index.html with the deploy's own origin.
+ * Substitutes `__SITE_URL__` in index.html with the site's own origin.
  *
  * Open Graph requires ABSOLUTE urls — a relative og:image is ignored by most
- * scrapers — so the document has to know where it lives. Hardcoding the domain
- * would then be wrong on every deploy preview, and stale the day the domain
- * changes. Netlify exports both values at build time: DEPLOY_PRIME_URL is the
- * URL of this particular deploy (branch and preview builds included), URL is the
- * production site. Preferring the former means preview builds get preview cards.
- *
- * A plain token rather than Vite's `%VITE_*%` HTML env replacement, because the
- * variables Netlify sets are named URL and DEPLOY_PRIME_URL — they do not carry
- * the VITE_ prefix that mechanism requires, and renaming them in CI would just
- * be another thing to forget.
+ * scrapers — so the document has to know where it lives.
  */
 function siteUrl(): Plugin {
   return {
@@ -80,14 +66,13 @@ function replaceTag(html: string, pattern: RegExp, replacement: string, what: st
  * of a search crawler read the HTML as served and nothing more.
  *
  * Without this, /about and /work/rakuten are served the homepage's document by the
- * SPA fallback in netlify.toml, so every shared link unfurls with the same title,
+ * SPA fallback in wrangler.jsonc, so every shared link unfurls with the same title,
  * the same description and a canonical URL pointing at `/`. That last one is the
  * expensive part: a canonical tag on every page naming the homepage tells Google
  * to index the homepage and drop the rest.
  *
- * Netlify matches static files before applying its redirects (see netlify.toml),
- * so dist/about/index.html wins for /about and the fallback only catches what
- * genuinely doesn't exist.
+ * Cloudflare looks for a file first, so dist/about/index.html wins for /about and
+ * the fallback only catches what genuinely doesn't exist.
  */
 function prerenderRoutes(): Plugin {
   return {
@@ -154,9 +139,7 @@ function prerenderRoutes(): Plugin {
         );
 
         /*
-         * /about → dist/about/index.html, which Netlify serves for the
-         * extensionless request. A flat dist/about.html would need its own
-         * redirect rule.
+         * /about → dist/about/index.html, which Cloudflare serves at /about.
          *
          * "/" lands back on dist/index.html, overwriting the file this loop read
          * its template from. That is intentional: it means the homepage's own tags
@@ -193,23 +176,21 @@ function prerenderRoutes(): Plugin {
         [AI_CATALOG_PATH, aiCatalogJson(site)],
         [SKILL_PATH, skillMd(site)],
       ]) {
-        const file = join(outDir, buildFileFor(path).slice(1));
+        const file = join(outDir, path.slice(1));
         await mkdir(dirname(file), { recursive: true });
         await writeFile(file, body);
       }
 
-      // Redirects and headers travel INSIDE the publish directory, so a manual
-      // drag-and-drop deploy keeps them. See src/data/deployRules.ts.
-      await writeFile(join(outDir, "_redirects"), REDIRECTS);
+      // See src/data/deployRules.ts.
       await writeFile(join(outDir, "_headers"), HEADERS);
 
-      this.info(`prerendered ${paths.length} route(s) + sitemap.xml + agent files + _redirects + _headers`);
+      this.info(`prerendered ${paths.length} route(s) + sitemap.xml + agent files + _headers`);
 
       /*
        * The loud one.
        *
-       * Netlify sets URL and DEPLOY_PRIME_URL during ITS builds. A build run on a
-       * laptop has neither, so every canonical tag, every og:url and every sitemap
+       * Only `pnpm build:deploy` sets URL. Without it, every canonical tag, every
+       * og:url and every sitemap
        * entry above was just written as http://localhost:5173 — and a canonical
        * pointing at localhost tells Google to index nothing. It is invisible in the
        * browser and fatal in search, which is exactly the kind of mistake that needs
@@ -219,7 +200,7 @@ function prerenderRoutes(): Plugin {
         this.warn(
           `\n\n  ⚠️  Built with origin ${LOCAL_ORIGIN} — canonical URLs, og:url and\n` +
             `      sitemap.xml all point at localhost. Fine for local checking, WRONG\n` +
-            `      to upload anywhere. For a manual deploy run:\n\n` +
+            `      to upload anywhere. For the live site run:\n\n` +
             `        pnpm build:deploy\n\n` +
             `      or set the origin yourself:  URL=https://your-domain pnpm build\n`,
         );

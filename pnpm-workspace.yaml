@@ -1,0 +1,4 @@
+# Both tools work without their install scripts, so those stay blocked.
+allowBuilds:
+  esbuild: false
+  workerd: false
