@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- The link holds an invite token: keep it out of search and referrers. -->
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Join a trip on Landfall</title>
+    <style>
+      :root {
+        color-scheme: light;
+        font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        color: #14161a;
+        background: #efebe2;
+      }
+      body {
+        margin: 0;
+        min-height: 100dvh;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        box-sizing: border-box;
+      }
+      main {
+        width: 100%;
+        max-width: 360px;
+        text-align: center;
+      }
+      .pin {
+        width: 44px;
+        height: 44px;
+        margin: 0 auto 16px;
+        border-radius: 50%;
+        background: #ff6a3d;
+        box-shadow: 0 0 0 8px rgba(255, 106, 61, 0.18);
+      }
+      h1 {
+        font-size: 26px;
+        margin: 0 0 8px;
+      }
+      p {
+        color: #5b5f66;
+        line-height: 1.5;
+        margin: 0 0 24px;
+      }
+      a.button {
+        display: block;
+        padding: 16px;
+        border-radius: 12px;
+        background: #14161a;
+        color: #fff;
+        font-weight: 600;
+        text-decoration: none;
+      }
+      small {
+        display: block;
+        margin-top: 20px;
+        color: #8a8d95;
+        line-height: 1.5;
+      }
+      [hidden] {
+        display: none !important;
+      }
+    </style>
+    <script src="/landfall/join.js" defer></script>
+  </head>
+  <body>
+    <main>
+      <div class="pin" aria-hidden="true"></div>
+      <h1 id="title">You're invited to a trip</h1>
+      <p id="message">Open Landfall to see the trip and join it.</p>
+      <a id="open" class="button" href="#" hidden>Open in Landfall</a>
+      <small id="note">
+        Nothing happens? You need the Landfall app on an Android phone. Ask the person who
+        invited you for it.
+      </small>
+    </main>
+  </body>
+</html>
