@@ -15,27 +15,30 @@ export function OutboundLinks({ links, accent }: { links: PositionLink[]; accent
   return (
     <div className="links">
       <h2 className="links__label">{t("detail.links")}</h2>
-      {links.map((link) => (
-        <a
-          key={link.href}
-          className="links__item"
-          href={link.href}
-          // New tab: these lead off the site, and a reader following one should
-          // not lose the page they were reading. `noopener` is the important
-          // half — without it the opened page gets a handle on this window.
-          target="_blank"
-          rel="noopener noreferrer"
-          style={{ ["--accent" as string]: accent }}
-        >
-          <span className="links__name">{pick(link.label, locale)}</span>
-          {/* The host, so the destination is visible before the click. */}
-          <span className="links__host">{new URL(link.href).host}</span>
-          <span className="links__arrow" aria-hidden="true">
-            ↗
-          </span>
-          <span className="visually-hidden">{t("detail.newTab")}</span>
-        </a>
-      ))}
+      {links.map(({ label, href: address }) => {
+        const href = typeof address === "string" ? address : pick(address, locale);
+        return (
+          <a
+            key={href}
+            className="links__item"
+            href={href}
+            // New tab: these lead off the site, and a reader following one should
+            // not lose the page they were reading. `noopener` is the important
+            // half — without it the opened page gets a handle on this window.
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{ ["--accent" as string]: accent }}
+          >
+            <span className="links__name">{pick(label, locale)}</span>
+            {/* The host, so the destination is visible before the click. */}
+            <span className="links__host">{new URL(href).host}</span>
+            <span className="links__arrow" aria-hidden="true">
+              ↗
+            </span>
+            <span className="visually-hidden">{t("detail.newTab")}</span>
+          </a>
+        );
+      })}
     </div>
   );
 }

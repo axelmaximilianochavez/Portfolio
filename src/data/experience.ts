@@ -54,7 +54,8 @@ export type Position = {
 export type PositionLink = {
   /** Says what the destination IS, not where it lives — the host is shown too. */
   label: Localized;
-  href: string;
+  /** Localized when each language has its own page. */
+  href: string | Localized;
 };
 
 /**

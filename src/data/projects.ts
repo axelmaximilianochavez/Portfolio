@@ -46,19 +46,19 @@ export const projects: Project[] = [
     name: "Landfall",
     accent: "#ff7a4d",
     tagline: {
-      en: "A trip planner for groups: one timeline, shared costs and reminders.",
-      es: "Un planificador de viajes en grupo: un itinerario, gastos compartidos y recordatorios.",
-      ja: "グループ旅行のプランナー。旅程、費用の割り勘、リマインダーをひとつに。",
+      en: "An event planner for friends: one timeline, shared costs and photos.",
+      es: "Un planificador de eventos con amigos: un itinerario, gastos compartidos y fotos.",
+      ja: "友だちとのイベントを計画するアプリ。日程、費用の割り勘、写真をひとつに。",
     },
     summary: {
-      en: "Landfall, a trip planner for iOS and Android built with Expo and React Native: itinerary timeline, maps, weather, shared expenses and reminders, stored locally in SQLite.",
-      es: "Landfall, planificador de viajes para iOS y Android con Expo y React Native: itinerario, mapas, clima, gastos compartidos y recordatorios, guardado en SQLite local.",
-      ja: "Landfall：Expo と React Native で作る iOS／Android 向け旅行プランナー。旅程、地図、天気、割り勘、リマインダーをローカルの SQLite に保存。",
+      en: "Landfall, an Android app to plan trips, dinners and days out with friends: timeline, maps, shared costs and photos. Built with Expo, React Native and Supabase.",
+      es: "Landfall, una app de Android para planear viajes, cenas y salidas con amigos: itinerario, mapas, gastos compartidos y fotos. Hecha con Expo, React Native y Supabase.",
+      ja: "Landfall：旅行、食事、お出かけを友だちと計画する Android アプリ。日程、地図、割り勘、写真をひとつに。Expo、React Native、Supabase で開発。",
     },
     kind: {
-      en: "Mobile app · iOS and Android",
-      es: "App móvil · iOS y Android",
-      ja: "モバイルアプリ · iOS／Android",
+      en: "Mobile app · Android",
+      es: "App móvil · Android",
+      ja: "モバイルアプリ · Android",
     },
     status: IN_DEVELOPMENT,
     stack: [
@@ -69,25 +69,39 @@ export const projects: Project[] = [
       "NativeWind",
       "SQLite",
       "Drizzle ORM",
+      "Supabase",
+      "PostgreSQL",
       "React Native Maps",
       "Reanimated",
       "EAS Build",
     ],
     body: [
       {
-        en: "A trip planner for iOS and Android. One timeline holds the flights, stays and places of a trip, with a map of the route, the weather for each day, and photos saved to each place.",
+        en: "An Android app to plan things with friends: a trip, a day out, a dinner. One timeline holds the flights, stays and places, with a map of the route, the weather for each day, and photos saved to each place. A dinner can leave the timeline out and use only the costs and photos.",
       },
       {
-        en: "Made for travelling with other people: invite them with a link, log what each person paid, and split costs equally down to the last yen. The split is worked out once and stored, so the balances always add up.",
+        en: "Made to be shared: invite friends with a link or a QR code, log what each person paid, and split costs equally down to the last yen. The split is worked out once and stored, so the balances always add up. Friends get a small notification when something changes.",
       },
       {
-        en: "Local first: everything lives in SQLite on the phone, with Drizzle for the schema and migrations. Reminders are worked out from the itinerary and scheduled as local notifications. Flight details come from AeroDataBox, addresses from Google Places, and weather from Open-Meteo. Android builds go through EAS.",
+        en: "Local first, then shared: each phone keeps its own copy in SQLite, so the app also works offline. A sync engine written for the app sends the changes to Supabase (Postgres, in Tokyo), and small copies of the photos go to private storage there. Row Level Security lets only the people in an event read it.",
+      },
+      {
+        en: "Reminders are worked out from the timeline and scheduled on the phone. Flight details come from AeroDataBox, addresses from Google Places, and weather from Open-Meteo. The app is in English, Spanish and Japanese.",
       },
     ],
     links: [
       {
         label: { en: "Source code", es: "Código fuente", ja: "ソースコード" },
         href: "https://github.com/axelmaximilianochavez/Landfall",
+      },
+      {
+        // public/landfall/privacy*.html. The app opens the same pages.
+        label: { en: "Privacy policy", es: "Política de privacidad", ja: "プライバシーポリシー" },
+        href: {
+          en: "https://axelchavez.com/landfall/privacy",
+          es: "https://axelchavez.com/landfall/privacy-es",
+          ja: "https://axelchavez.com/landfall/privacy-ja",
+        },
       },
     ],
   },

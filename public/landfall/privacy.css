@@ -1,0 +1,108 @@
+/* Landfall's colours, light and dark (the app's lib/palette.js). */
+:root {
+  --back: #fafaf7;
+  --card: #ffffff;
+  --text: #14161a;
+  --soft: #555861;
+  --line: #e4e1d8;
+  --pin: #ff6a3d;
+  color-scheme: light dark;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans JP", sans-serif;
+  line-height: 1.6;
+  color: var(--text);
+  background: var(--back);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --back: #2d261d;
+    --card: #393026;
+    --text: #f5efe1;
+    --soft: #cbc0ac;
+    --line: #4d4436;
+  }
+}
+body {
+  margin: 0;
+}
+main {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 20px 20px 64px;
+}
+nav {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 36px;
+}
+nav a {
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: inherit;
+  font-size: 14px;
+  text-decoration: none;
+}
+nav a[aria-current] {
+  background: var(--text);
+  border-color: var(--text);
+  color: var(--back);
+}
+.app {
+  margin: 0;
+  font-weight: 600;
+}
+.app::before {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: var(--pin);
+}
+h1 {
+  margin: 4px 0;
+  font-size: 32px;
+  line-height: 1.2;
+}
+h2 {
+  margin: 40px 0 8px;
+  font-size: 20px;
+  line-height: 1.3;
+}
+p,
+ul,
+dl {
+  margin: 0 0 12px;
+}
+.date,
+dd {
+  color: var(--soft);
+}
+.date {
+  margin: 16px 0;
+  font-size: 14px;
+}
+.short {
+  margin-top: 24px;
+  padding: 18px 20px;
+  border-radius: 24px;
+  background: var(--card);
+}
+.short h2 {
+  margin-top: 0;
+}
+.short ul {
+  margin: 0;
+  padding-left: 20px;
+}
+dt {
+  margin-top: 14px;
+  font-weight: 600;
+}
+dd {
+  margin: 0;
+}
+a {
+  color: inherit;
+}
