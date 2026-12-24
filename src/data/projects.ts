@@ -71,6 +71,9 @@ export const projects: Project[] = [
       "Drizzle ORM",
       "Supabase",
       "PostgreSQL",
+      "Google Cloud",
+      "Firebase",
+      "Cloudflare",
       "React Native Maps",
       "Reanimated",
       "EAS Build",
@@ -86,7 +89,10 @@ export const projects: Project[] = [
         en: "Local first, then shared: each phone keeps its own copy in SQLite, so the app also works offline. A sync engine written for the app sends the changes to Supabase (Postgres, in Tokyo), and small copies of the photos go to private storage there. Row Level Security lets only the people in an event read it.",
       },
       {
-        en: "Reminders are worked out from the timeline and scheduled on the phone. Flight details come from AeroDataBox, addresses from Google Places, and weather from Open-Meteo. The app is in English, Spanish and Japanese.",
+        en: "Reminders are worked out from the timeline and scheduled on the phone. The app is in English, Spanish and Japanese.",
+      },
+      {
+        en: "It works with a few outside services: Google Cloud for sign-in, maps and addresses, Supabase for the database, accounts and photos, Firebase and Expo for notifications, and Cloudflare for the invite links. Flight details come from AeroDataBox, weather from Open-Meteo, and exchange rates from Frankfurter.",
       },
     ],
     links: [
