@@ -100,7 +100,7 @@ const en = {
 
   "hero.title": "I build ideas, end to end.",
   "hero.subtitle":
-    "Full stack engineer. TypeScript from schema to shader, this desk included.",
+    "Full stack engineer. TypeScript from schema to shader, this desk included. Building apps with security in mind.",
   "hero.hint": "Scroll",
 
   "home.experience": "Experience",
@@ -161,6 +161,8 @@ const en = {
     "Front-end focused full stack engineer, nine years in. I like owning a feature the whole way down (schema, API, and the interface that makes it make sense) because the interesting problems usually live in the seams between those layers, not inside any one of them.",
   "about.p2":
     "I care more than average about the visual layer. Editors, tools, and real-time work that has to stay responsive while doing something genuinely expensive on screen: enough graphics knowledge to know what the GPU will tolerate, enough product sense to know when the cheaper effect is the better one.",
+  "about.security":
+    "Lately there are so many cases of personal data leaking, so I'm really careful with security in everything I code. Before I ship something, I always think about how it could go wrong.",
   "about.p3":
     "I have led as often as I have built: a single sign-on service at Rakuten that started as a proposal of mine, a team at Banco Consorcio, and a new product tool at THECOO. Based in Tokyo. Away from the keyboard I'm usually on a snowboard, or losing to a game I said I'd only play one round of.",
   "about.skills": "Skills",
@@ -267,7 +269,7 @@ const es: Dictionary = {
 
   "hero.title": "Construyo ideas, de principio a fin.",
   "hero.subtitle":
-    "Ingeniero full stack. TypeScript desde el esquema hasta el shader, incluido este escritorio.",
+    "Ingeniero full stack. TypeScript desde el esquema hasta el shader, incluido este escritorio. Creo apps pensando en la seguridad.",
   "hero.hint": "Desplaza",
 
   "home.experience": "Experiencia",
@@ -322,6 +324,8 @@ const es: Dictionary = {
     "Ingeniero full stack con foco en front-end, nueve años de experiencia. Me gusta hacerme cargo de una funcionalidad de arriba abajo (esquema, API y la interfaz que le da sentido) porque los problemas interesantes suelen estar en las costuras entre esas capas, no dentro de una sola.",
   "about.p2":
     "Me importa más de lo normal la capa visual. Editores, herramientas y trabajo en tiempo real que tiene que seguir respondiendo mientras hace algo realmente costoso en pantalla: suficiente conocimiento de gráficos para saber qué tolera la GPU, y suficiente criterio de producto para saber cuándo el efecto más barato es el mejor.",
+  "about.security":
+    "Últimamente hay muchos casos de filtración de datos personales, así que cuido mucho la seguridad en todo lo que programo. Antes de publicar algo, siempre pienso en cómo podría salir mal.",
   "about.p3":
     "He liderado tanto como he construido: un servicio de inicio de sesión único en Rakuten que empezó como una propuesta mía, un equipo en Banco Consorcio y una nueva herramienta de producto en THECOO. Vivo en Tokio. Lejos del teclado suelo estar sobre una tabla de snowboard, o perdiendo a un juego del que dije que jugaría solo una partida.",
   "about.skills": "Habilidades",
@@ -426,7 +430,7 @@ const ja: Dictionary = {
   "hero.subtitle":
     // Deliberately shorter than the English: Japanese sets wider per character,
     // and the literal translation ran to a third line of three characters.
-    "フルスタックエンジニア。スキーマからシェーダーまで、このデスクごと。",
+    "フルスタックエンジニア。スキーマからシェーダーまで、このデスクごと。セキュリティを意識したアプリづくり。",
   "hero.hint": "スクロール",
 
   "home.experience": "経歴",
@@ -481,6 +485,8 @@ const ja: Dictionary = {
     "フロントエンドを軸とするフルスタックエンジニア、経験 9 年です。スキーマから API、そしてそれを意味のあるものにするインターフェースまで、機能を一貫して担当するのが好きです。面白い問題は、たいてい各レイヤーの内部ではなく、その境目にあるからです。",
   "about.p2":
     "ビジュアル面には人並み以上にこだわります。画面上で本当に重い処理をしながら応答性を保たなければならないエディタ、ツール、リアルタイム表現。GPU が何を許容するかを判断できる程度のグラフィックス知識と、安価な表現のほうが優れている場面を見極められる程度のプロダクト感覚を持っています。",
+  "about.security":
+    "最近は個人情報の漏えいがとても多いので、コードを書くときはいつもセキュリティに気をつけています。何かを公開する前には、どんな問題が起こりうるかを必ず考えます。",
   "about.p3":
     "つくるだけでなく、リードする側にも立ってきました。楽天では自ら提案したシングルサインオン基盤を、Banco Consorcio ではチームを、THECOO では新しいプロダクトツールを率いています。東京在住。キーボードを離れているときは、たいていスノーボードに乗っているか、「一回だけ」と言って始めたゲームに負けています。",
   "about.skills": "スキル",

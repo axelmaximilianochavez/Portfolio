@@ -11,6 +11,7 @@ export default function About() {
 
       <p className="prose">{t("about.p1")}</p>
       <p className="prose">{t("about.p2")}</p>
+      <p className="prose">{t("about.security")}</p>
       <p className="prose">{t("about.p3")}</p>
 
       {/*

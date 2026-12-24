@@ -86,7 +86,10 @@ export const projects: Project[] = [
         en: "Made to be shared: invite friends with a link or a QR code, log what each person paid, and split costs equally down to the last yen. The split is worked out once and stored, so the balances always add up. Friends get a small notification when something changes.",
       },
       {
-        en: "Local first, then shared: each phone keeps its own copy in SQLite, so the app also works offline. A sync engine written for the app sends the changes to Supabase (Postgres, in Tokyo), and small copies of the photos go to private storage there. Row Level Security lets only the people in an event read it.",
+        en: "Local first, then shared: each phone keeps its own copy in SQLite, so the app also works offline. A sync engine written for the app sends the changes to Supabase (Postgres, in Tokyo), and small copies of the photos go to private storage there.",
+      },
+      {
+        en: "Only the people in an event can see its data (Row Level Security in the database), you can delete your account anytime, and there's a clear privacy policy.",
       },
       {
         en: "Reminders are worked out from the timeline and scheduled on the phone. The app is in English, Spanish and Japanese.",
